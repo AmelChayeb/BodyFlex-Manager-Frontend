@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { Member } from '../../../models/Member';
 import { MemberService } from '../../../services/member/member';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-members',
-  imports: [],
+  imports: [CommonModule],
   templateUrl: './members.html',
-  styleUrl: './members.css'
+  styleUrls: ['./members.css']
 })
 export class Members  implements OnInit {
   members: Member[] = [];
