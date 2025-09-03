@@ -2,10 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { Member } from '../../../models/Member';
 import { MemberService } from '../../../services/member/member';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ProgramType } from '../../../models/ProgramType';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-members',
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './members.html',
   styleUrls: ['./members.css']
 })
@@ -14,8 +17,26 @@ export class Members  implements OnInit {
   filteredMembers: Member[] = [];
   selectedClass: string = 'all';
   searchTerm: string = '';
+  showAddMember = false;
+  newMember: Member = {
+    idMember: undefined,
+    firstName: '',
+    lastName: '',
+    age: undefined,
+    phoneNumber: '',
+    programType: ProgramType.NATATION, 
+    prix: undefined,
+    reste: undefined,
+    startDate: '',
+    endDate: ''
+  };
+  showNotification = false;
+  notificationMessage = '';
 
-  constructor(private memberService: MemberService) {}
+  programTypes = Object.values(ProgramType);
+  loading = false;
+
+  constructor(private memberService: MemberService, private location: Location) {}
 
   ngOnInit(): void {
     this.loadMembers();
@@ -23,13 +44,16 @@ export class Members  implements OnInit {
 
   // Load all members from backend
   loadMembers(): void {
+    this.loading = true;
     this.memberService.getAllMembers().subscribe({
       next: (data) => {
         this.members = data;
         this.filteredMembers = data; // initially show all
+        this.loading = false;
       },
       error: (err) => {
         console.error('Error loading members:', err);
+        this.loading = false;
       }
     });
   }
@@ -59,6 +83,53 @@ export class Members  implements OnInit {
         member.programType?.toLowerCase() === this.selectedClass;
 
       return matchesSearch && matchesClass;
+    });
+  }
+
+  openAddMember() {
+    this.showAddMember = true;
+  }
+
+  closeAddMember() {
+    this.showAddMember = false;
+  }
+
+  submitAddMember(): void {
+    if (!this.newMember.firstName || !this.newMember.lastName) return;
+    this.memberService.addMember(this.newMember).subscribe({
+      next: (member) => {
+        this.showAddMember = false;
+        this.showNotification = true;
+        this.notificationMessage = `🎉 Member "${member.firstName} ${member.lastName}" added!`;
+        setTimeout(() => {
+          this.showNotification = false;
+          location.reload(); // Reload the whole page
+        }, 1500);
+      },
+      error: () => {
+        this.showNotification = true;
+        this.notificationMessage = '❌ Failed to add member. Please try again!';
+        setTimeout(() => this.showNotification = false, 3000);
+      }
+    });
+  }
+
+  deleteMember(member: Member): void {
+    if (!member.idMember) return;
+    this.memberService.deleteMember(member.idMember).subscribe({
+      next: () => {
+        this.showNotification = true;
+        this.notificationMessage = `🗑️ Member "${member.firstName} ${member.lastName}" deleted!`;
+        setTimeout(() => {
+          this.showNotification = false;
+          location.reload(); // Reload the whole page
+        }, 1500);
+      },
+      error: () => {
+        this.showNotification = true;
+        this.notificationMessage = '❌ Failed to delete member. Please try again!';
+        setTimeout(() => this.showNotification = false, 3000);
+      }
     });
   }
 }

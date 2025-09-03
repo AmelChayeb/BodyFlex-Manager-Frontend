@@ -26,7 +26,7 @@
         </button>
       </div>
       <div class="add-member">
-        <button class="btn btn-primary">
+        <button class="btn-cute-add" (click)="openAddMember()">
           <i class="fas fa-plus"></i> Add Member
         </button>
       </div>
@@ -102,6 +102,9 @@
               <td>
                 {{ member.programType }}
               </td>
+              <td>
+                subscriptiontype
+              </td>
               <td class="text-right">
                 <div class="actions">
                   <button class="action-btn view-btn" title="View Profile">
@@ -110,7 +113,7 @@
                   <button class="action-btn edit-btn" title="Edit Member">
                     <span class="fa fa-edit"></span>
                   </button>
-                  <button class="action-btn delete-btn" title="Delete Member">
+                  <button class="action-btn delete-btn" title="Delete Member" (click)="deleteMember(member)">
                     <span class="fa fa-trash"></span>
                   </button>
                 </div>
@@ -137,3 +140,65 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <!-- Add this in your <head> or at the top of your file if not already present -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<!-- Add Member Modal -->
+<div class="blur-backdrop" *ngIf="showAddMember"></div>
+<div class="add-member-card animated-card" *ngIf="showAddMember">
+  <form class="add-member-form" (ngSubmit)="submitAddMember()" #memberForm="ngForm" (click)="$event.stopPropagation()">
+    <h4>
+      <span style="color:#28a745;">Add <span style="color:#007bff;">New Member</span> 🏋️‍♂️</span>
+    </h4>
+    <div class="form-row">
+      <div class="form-group">
+        <label>First Name</label>
+        <input type="text" [(ngModel)]="newMember.firstName" name="firstName" required class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input type="text" [(ngModel)]="newMember.lastName" name="lastName" required class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" [(ngModel)]="newMember.age" name="age" required class="form-control" min="1" />
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" [(ngModel)]="newMember.phoneNumber" name="phoneNumber" required class="form-control" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Program Type</label>
+        <select [(ngModel)]="newMember.programType" name="programType" required class="form-control">
+          <option *ngFor="let type of programTypes" [ngValue]="type">{{ type }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Prix</label>
+        <input type="number" [(ngModel)]="newMember.prix" name="prix" required class="form-control" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Reste</label>
+        <input type="number" [(ngModel)]="newMember.reste" name="reste" required class="form-control" min="0" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Start Date</label>
+        <input type="date" [(ngModel)]="newMember.startDate" name="startDate" required class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>End Date</label>
+        <input type="date" [(ngModel)]="newMember.endDate" name="endDate" required class="form-control" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-neutral" (click)="closeAddMember()">Cancel</button>
+      <button type="submit" class="btn btn-cute-add">Add Member</button>
+    </div>
+  </form>
+</div>
+<!-- Notification -->
+<div class="notification-cute" *ngIf="showNotification">
+  <i class="fa fa-check-circle"></i>
+  {{ notificationMessage }}
+</div>
