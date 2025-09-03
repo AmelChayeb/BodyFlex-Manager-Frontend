@@ -102,6 +102,9 @@
               <td>
                 {{ member.programType }}
               </td>
+              <td>
+                subscriptiontype
+              </td>
               <td class="text-right">
                 <div class="actions">
                   <button class="action-btn view-btn" title="View Profile">
@@ -110,7 +113,7 @@
                   <button class="action-btn edit-btn" title="Edit Member">
                     <span class="fa fa-edit"></span>
                   </button>
-                  <button class="action-btn delete-btn" title="Delete Member">
+                  <button class="action-btn delete-btn" title="Delete Member" (click)="deleteMember(member)">
                     <span class="fa fa-trash"></span>
                   </button>
                 </div>

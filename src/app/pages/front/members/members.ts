@@ -4,6 +4,7 @@ import { MemberService } from '../../../services/member/member';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProgramType } from '../../../models/ProgramType';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-members',
@@ -33,8 +34,9 @@ export class Members  implements OnInit {
   notificationMessage = '';
 
   programTypes = Object.values(ProgramType);
+  loading = false;
 
-  constructor(private memberService: MemberService) {}
+  constructor(private memberService: MemberService, private location: Location) {}
 
   ngOnInit(): void {
     this.loadMembers();
@@ -42,13 +44,16 @@ export class Members  implements OnInit {
 
   // Load all members from backend
   loadMembers(): void {
+    this.loading = true;
     this.memberService.getAllMembers().subscribe({
       next: (data) => {
         this.members = data;
         this.filteredMembers = data; // initially show all
+        this.loading = false;
       },
       error: (err) => {
         console.error('Error loading members:', err);
+        this.loading = false;
       }
     });
   }
@@ -93,16 +98,36 @@ export class Members  implements OnInit {
     if (!this.newMember.firstName || !this.newMember.lastName) return;
     this.memberService.addMember(this.newMember).subscribe({
       next: (member) => {
-        this.members.push(member);
-        this.applyFilters();
         this.showAddMember = false;
         this.showNotification = true;
         this.notificationMessage = `🎉 Member "${member.firstName} ${member.lastName}" added!`;
-        setTimeout(() => this.showNotification = false, 3000);
+        setTimeout(() => {
+          this.showNotification = false;
+          location.reload(); // Reload the whole page
+        }, 1500);
       },
       error: () => {
         this.showNotification = true;
         this.notificationMessage = '❌ Failed to add member. Please try again!';
+        setTimeout(() => this.showNotification = false, 3000);
+      }
+    });
+  }
+
+  deleteMember(member: Member): void {
+    if (!member.idMember) return;
+    this.memberService.deleteMember(member.idMember).subscribe({
+      next: () => {
+        this.showNotification = true;
+        this.notificationMessage = `🗑️ Member "${member.firstName} ${member.lastName}" deleted!`;
+        setTimeout(() => {
+          this.showNotification = false;
+          location.reload(); // Reload the whole page
+        }, 1500);
+      },
+      error: () => {
+        this.showNotification = true;
+        this.notificationMessage = '❌ Failed to delete member. Please try again!';
         setTimeout(() => this.showNotification = false, 3000);
       }
     });
