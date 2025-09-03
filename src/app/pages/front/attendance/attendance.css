@@ -1,0 +1,348 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:host {
+	display: block;
+	font-family: 'Poppins', sans-serif;
+}
+
+.attendance-container {
+	position: relative;
+	width: 100%;
+	background: #f6f9fc;
+	min-height: 100vh;
+}
+
+.header {
+	position: relative;
+	padding: 2.5rem 0 6rem;
+	margin-bottom: -3rem;
+	text-align: center;
+	background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%) !important;
+	border-radius: 0 0 2rem 2rem;
+}
+
+.dashboard-title {
+	color: white;
+	font-weight: 600;
+	font-size: 2rem;
+	margin-bottom: 0.5rem;
+}
+
+.dashboard-subtitle {
+	color: rgba(255, 255, 255, 0.8);
+	font-weight: 300;
+	margin-bottom: 1rem;
+}
+
+.container-fluid {
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+}
+
+.content-container {
+	position: relative;
+	padding-top: 1rem;
+	z-index: 10;
+}
+
+.class-filter {
+	margin-bottom: 1.5rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	align-items: center;
+}
+
+.filter-label {
+	font-weight: 600;
+	color: #525f7f;
+	font-size: 0.9rem;
+}
+
+.filter-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.class-pill {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	background-color: white;
+	border: none;
+	border-radius: 2rem;
+	padding: 0.5rem 1rem;
+	font-weight: 500;
+	color: #525f7f;
+	box-shadow: 0 2px 5px rgba(50, 50, 93, 0.08);
+	transition: all 0.2s ease;
+	cursor: pointer;
+}
+
+.class-pill:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 8px rgba(50, 50, 93, 0.15);
+	color: #5e72e4;
+}
+
+.class-pill.active {
+	background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
+	color: white;
+	box-shadow: 0 4px 10px rgba(94, 114, 228, 0.3);
+}
+
+.pill-icon {
+	font-size: 1.1rem;
+	line-height: 1;
+}
+
+.card-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2rem;
+	justify-content: center;
+	margin-top: 1rem;
+}
+
+
+.group-card {
+	background: #fff;
+	border-radius: 1.5rem;
+	box-shadow: 0 7px 14px rgba(50,50,93,0.09), 0 3px 6px rgba(0,0,0,0.07);
+	padding: 2.2rem 2.2rem 2rem 2.2rem;
+	min-width: 600px;
+	max-width: 900px;
+	width: 100%;
+	margin-bottom: 2rem;
+	transition: box-shadow 0.3s;
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+}
+
+.card-header {
+	margin-bottom: 0.5rem;
+}
+
+.group-title {
+	font-size: 1.1rem;
+	font-weight: 600;
+	color: #11cdef;
+	margin: 0;
+}
+
+
+.kids-list {
+	display: flex;
+	flex-direction: row;
+	gap: 2.5rem;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+}
+
+.seance-group {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+	min-width: 250px;
+}
+
+.seance-group-title {
+	font-size: 1.1rem;
+	font-weight: 600;
+	color: #5e72e4;
+	margin-bottom: 0.5rem;
+	letter-spacing: 1px;
+}
+
+
+.kid-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: #f6f9fc;
+	border-radius: 1rem;
+	padding: 1.2rem 1.5rem;
+	box-shadow: 0 2px 6px rgba(50,50,93,0.07);
+	transition: background 0.2s;
+	min-width: 250px;
+	margin-bottom: 0.5rem;
+}
+
+.kid-row:hover {
+	background: #e9ecef;
+}
+
+.kid-info {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+.kid-name {
+	font-size: 1rem;
+	font-weight: 500;
+	color: #32325d;
+}
+
+.kid-subscription {
+	font-size: 0.85rem;
+	font-weight: 600;
+	padding: 0.3em 0.7em;
+	border-radius: 0.5rem;
+	margin-left: 0.5rem;
+}
+
+.badge-success {
+	background: linear-gradient(87deg, #2dce89 0, #2dcecc 100%);
+	color: #fff;
+}
+.badge-info {
+	background: linear-gradient(87deg, #11cdef 0, #1171ef 100%);
+	color: #fff;
+}
+
+
+.seances-list {
+	display: flex;
+	gap: 0.7rem;
+	flex-wrap: wrap;
+}
+
+.btn {
+	border: none;
+	outline: none;
+	font-size: 1.1rem;
+	padding: 0.3rem 0.7rem;
+	border-radius: 0.7rem;
+	cursor: pointer;
+	transition: background 0.2s, box-shadow 0.2s;
+	box-shadow: 0 2px 6px rgba(50,50,93,0.07);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.btn-xs {
+	font-size: 0.9rem;
+	padding: 0.2rem 0.4rem;
+	border-radius: 0.4rem;
+}
+.btn-success {
+	background: linear-gradient(87deg, #2dce89 0, #2dcecc 100%);
+	color: #fff;
+}
+.btn-danger {
+	background: linear-gradient(87deg, #f5365c 0, #f56036 100%);
+	color: #fff;
+}
+.btn.active {
+	box-shadow: 0 0 0 3px #5e72e433;
+	border: 2px solid #5e72e4;
+}
+.btn i {
+	font-size: 1.2rem;
+}
+
+
+.search-filter-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    background: white;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    flex: 1;
+    min-width: 250px;
+    box-shadow: 0 2px 5px rgba(50, 50, 93, 0.1);
+}
+
+.search-icon {
+    color: #8898aa;
+    margin-right: 0.75rem;
+}
+
+.search-input {
+    border: none;
+    outline: none;
+    width: 100%;
+    color: #525f7f;
+    font-size: 1rem;
+    background: transparent;
+}
+
+@media (max-width: 900px) {
+	.card-list {
+		flex-direction: column;
+		align-items: center;
+		gap: 1.5rem;
+	}
+	.group-card {
+		min-width: 98vw;
+		max-width: 99vw;
+		padding: 1.2rem;
+	}
+	.kids-list {
+		flex-direction: column;
+		gap: 1.2rem;
+	}
+}
+/* ...existing code... */
+
+.group-card {
+    background: #fff;
+    border-radius: 1.5rem;
+    box-shadow: 0 7px 14px rgba(50,50,93,0.09), 0 3px 6px rgba(0,0,0,0.07);
+    padding: 2.2rem 2.2rem 2rem 2.2rem;
+    min-width: 900px;
+    max-width: 1200px;
+    width: 100%;
+    margin-bottom: 2rem;
+    transition: box-shadow 0.3s;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.seances-list.long-seances-list {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    min-width: 400px;
+}
+
+.btn-empty {
+    background: #e9ecef;
+    border: 1px dashed #bfc8e2;
+    cursor: default;
+    box-shadow: none;
+    width: 32px;
+    height: 32px;
+}
+
+.seance-type-pills {
+    margin-left: 2rem;
+}
+
+@media (max-width: 1200px) {
+    .group-card {
+        min-width: 98vw;
+        max-width: 99vw;
+        padding: 1.2rem;
+    }
+    .seances-list.long-seances-list {
+        min-width: 200px;
+        gap: 0.7rem;
+    }
+}
+
+/* ...existing code... */

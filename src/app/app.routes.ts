@@ -1,3 +1,24 @@
 import { Routes } from '@angular/router';
+import { FrontLayout } from './layouts/front-layout/front-layout';
+import { Attendance } from './pages/front/attendance/attendance';
+import { Staff } from './pages/front/staff/staff';
+import { Users } from './pages/front/users/users';
+import { Dashboard } from './pages/front/dashboard/dashboard';
+import { Members } from './pages/front/members/members';
+import { Susbscriptions } from './pages/front/susbscriptions/susbscriptions';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: '',
+    component: FrontLayout,
+    children: [
+      { path: 'dashboard', component: Dashboard },
+      { path: 'members', component: Members },
+      { path: 'subscriptions', component: Susbscriptions },
+      { path: 'attendance', component: Attendance },
+      { path: 'staff', component: Staff },
+      { path: 'users', component: Users },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
+    ]
+  }
+];

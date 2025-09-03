@@ -1,1 +1,139 @@
-<p>members works!</p>
+<div class="members-container">
+  <!-- Page Header -->
+  <div class="header bg-gradient-primary">
+    <div class="container-fluid">
+      <div class="header-body">
+        <h1 class="dashboard-title">Members</h1>
+        <p class="dashboard-subtitle">View and manage gym member information</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container-fluid content-container">
+    <!-- Search and Filter Row -->
+    <div class="search-filter-row">
+      <div class="search-box">
+        <i class="search-icon fas fa-search"></i>
+        <input type="text"
+       class="search-input"
+       placeholder="Search members..."
+       (input)="onSearch($event)">
+
+      </div>
+      <div class="filter-dropdown">
+        <button class="btn btn-secondary dropdown-toggle">
+          <i class="fas fa-filter"></i> Filters
+        </button>
+      </div>
+      <div class="add-member">
+        <button class="btn btn-primary">
+          <i class="fas fa-plus"></i> Add Member
+        </button>
+      </div>
+    </div>
+    
+    <!-- Class Filter Pills -->
+    <div class="class-filter">
+      <div class="filter-label">Filter by class:</div>
+      <div class="filter-pills">
+        <button class="class-pill" [class.active]="selectedClass === 'all'" (click)="filterByClass('all')">
+          <span class="pill-icon">👥</span> All
+        </button>
+        <button class="class-pill" [class.active]="selectedClass === 'yoga'" (click)="filterByClass('yoga')">
+          <span class="pill-icon">🏊</span> Natation
+        </button>
+        <button class="class-pill" [class.active]="selectedClass === 'crossfit'" (click)="filterByClass('crossfit')">
+          <span class="pill-icon">💪</span> CrossFit
+        </button>
+        <button class="class-pill" [class.active]="selectedClass === 'cardio'" (click)="filterByClass('cardio')">
+          <span class="pill-icon">🏃</span> Cardio
+        </button>
+        <button class="class-pill" [class.active]="selectedClass === 'spinning'" (click)="filterByClass('spinning')">
+          <span class="pill-icon">🚴</span> Spinning
+        </button>
+        <button class="class-pill" [class.active]="selectedClass === 'pilates'" (click)="filterByClass('pilates')">
+          <span class="pill-icon">🤸</span> Pilates
+        </button>
+      </div>
+    </div>
+    
+    <!-- Members List Card -->
+    <div class="card shadow members-card">
+      <div class="card-header border-0">
+        <div class="row align-items-center">
+          <div class="col">
+            <h3 class="mb-0">Members List</h3>
+          </div>
+          <div class="col text-right">
+            <span class="members-count">{{ filteredMembers.length }} members</span>
+          </div>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-items-center table-flush">
+          <thead class="thead-light">
+            <tr>
+              <th scope="col">First Name</th>
+              <th scope="col">Last Name</th>
+              <th scope="col">Age</th>
+              <th scope="col">Phone Number</th>
+              <th scope="col">Program Type</th>
+              <th scope="col">Subscription Type</th>
+              <th scope="col" class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let member of filteredMembers">
+              <td>
+                <span class="avatar-circle">
+      {{ (member.firstName?.charAt(0) || '') + (member.lastName?.charAt(0) || '') }}
+    </span>
+    <span class="member-name">{{ member.firstName }}</span>
+              </td>
+              <td>
+                {{ member.lastName }}
+              </td>
+              <td>
+                {{ member.age }}
+              </td>
+              <td>
+                {{ member.phoneNumber }}
+              </td>
+              <td>
+                {{ member.programType }}
+              </td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="action-btn view-btn" title="View Profile">
+                    <span class="fa fa-eye"></span>
+                  </button>
+                  <button class="action-btn edit-btn" title="Edit Member">
+                    <span class="fa fa-edit"></span>
+                  </button>
+                  <button class="action-btn delete-btn" title="Delete Member">
+                    <span class="fa fa-trash"></span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer">
+        <div class="pagination-container">
+          <button class="btn btn-sm btn-neutral">Previous</button>
+          <div class="pagination-numbers">
+            <button class="page-number active">1</button>
+            <button class="page-number">2</button>
+            <button class="page-number">3</button>
+            <span class="page-ellipsis">...</span>
+            <button class="page-number">10</button>
+          </div>
+          <button class="btn btn-sm btn-neutral">Next</button>
+        </div>
+      </div>
+    </div>
+<!-- Add this in your <head> or at the top of your file if not already present -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<!-- Add this in your <head> or at the top of your file if not already present -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
