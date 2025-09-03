@@ -1,0 +1,8 @@
+export enum ProgramType {
+  NATATION = 'NATATION',
+  YOGA = 'YOGA',
+  CROSSFIT = 'CROSSFIT',
+  SWIMMING = 'SWIMMING',
+  BODYBUILDING = 'BODYBUILDING',
+  CARDIO = 'CARDIO'
+}
