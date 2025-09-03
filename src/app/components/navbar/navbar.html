@@ -1,1 +1,98 @@
-<p>navbar works!</p>
+<nav class="navbar navbar-top navbar-expand-md">
+  <div class="container-fluid">
+    <!-- Page Title -->
+    <div class="navbar-title">
+      <h4 class="page-title">{{getTitle()}}</h4>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="#" class="text-primary">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{getTitle()}}</li>
+        </ol>
+      </nav>
+    </div>
+    
+    <!-- Search -->
+    <form class="navbar-search">
+      <div class="search-container" [ngClass]="{'focused': focus === true}">
+        <i class="search-icon fas fa-search"></i>
+        <input class="search-input" placeholder="Search..." type="text" 
+               (focus)="focus = true" (blur)="focus = false">
+      </div>
+    </form>
+    
+    <!-- Navbar tools -->
+    <div class="navbar-tools">
+      <!-- Notifications -->
+      <div class="nav-item dropdown-wrapper">
+        <button class="nav-tool" [class.active]="notificationsOpen" (click)="toggleNotifications()">
+          <span class="emoji-icon">🔔</span>
+          <span class="badge-dot"></span>
+        </button>
+        <div class="dropdown-menu" [class.show]="notificationsOpen">
+          <h6 class="dropdown-header">Notifications</h6>
+          <a href="#" class="dropdown-item">
+            <div class="notification-icon bg-primary">
+              <span class="emoji-icon">👤</span>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">New member registration</div>
+              <div class="notification-text">Jane Doe just registered</div>
+              <small class="text-muted">2 mins ago</small>
+            </div>
+          </a>
+          <a href="#" class="dropdown-item">
+            <div class="notification-icon bg-success">
+              <span class="emoji-icon">💰</span>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">Payment received</div>
+              <div class="notification-text">Subscription payment confirmed</div>
+              <small class="text-muted">1 hour ago</small>
+            </div>
+          </a>
+          <a href="#" class="dropdown-item">
+            <div class="notification-icon bg-warning">
+              <span class="emoji-icon">📅</span>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">Attendance reminder</div>
+              <div class="notification-text">5 members missed their sessions</div>
+              <small class="text-muted">Yesterday</small>
+            </div>
+          </a>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-footer">View all notifications</a>
+        </div>
+      </div>
+      
+      <!-- User Profile -->
+      <div class="nav-item dropdown-wrapper">
+        <button class="nav-tool profile-dropdown" [class.active]="userMenuOpen" (click)="toggleUserMenu()">
+          <div class="user-avatar">
+            <img alt="User" src="/assets/img/brand/favicon.png">
+          </div>
+        </button>
+        <div class="dropdown-menu" [class.show]="userMenuOpen">
+          <h6 class="dropdown-header">User Options</h6>
+          <a routerLink="/profile" class="dropdown-item">
+            <span class="emoji-icon">👤</span>
+            <span>My Profile</span>
+          </a>
+          <a routerLink="/settings" class="dropdown-item">
+            <span class="emoji-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+          <a routerLink="/help" class="dropdown-item">
+            <span class="emoji-icon">❓</span>
+            <span>Help Center</span>
+          </a>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item text-danger">
+            <span class="emoji-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
