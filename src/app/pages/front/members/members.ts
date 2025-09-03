@@ -2,10 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { Member } from '../../../models/Member';
 import { MemberService } from '../../../services/member/member';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ProgramType } from '../../../models/ProgramType';
 
 @Component({
   selector: 'app-members',
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './members.html',
   styleUrls: ['./members.css']
 })
@@ -14,6 +16,23 @@ export class Members  implements OnInit {
   filteredMembers: Member[] = [];
   selectedClass: string = 'all';
   searchTerm: string = '';
+  showAddMember = false;
+  newMember: Member = {
+    idMember: undefined,
+    firstName: '',
+    lastName: '',
+    age: undefined,
+    phoneNumber: '',
+    programType: ProgramType.NATATION, 
+    prix: undefined,
+    reste: undefined,
+    startDate: '',
+    endDate: ''
+  };
+  showNotification = false;
+  notificationMessage = '';
+
+  programTypes = Object.values(ProgramType);
 
   constructor(private memberService: MemberService) {}
 
@@ -59,6 +78,33 @@ export class Members  implements OnInit {
         member.programType?.toLowerCase() === this.selectedClass;
 
       return matchesSearch && matchesClass;
+    });
+  }
+
+  openAddMember() {
+    this.showAddMember = true;
+  }
+
+  closeAddMember() {
+    this.showAddMember = false;
+  }
+
+  submitAddMember(): void {
+    if (!this.newMember.firstName || !this.newMember.lastName) return;
+    this.memberService.addMember(this.newMember).subscribe({
+      next: (member) => {
+        this.members.push(member);
+        this.applyFilters();
+        this.showAddMember = false;
+        this.showNotification = true;
+        this.notificationMessage = `🎉 Member "${member.firstName} ${member.lastName}" added!`;
+        setTimeout(() => this.showNotification = false, 3000);
+      },
+      error: () => {
+        this.showNotification = true;
+        this.notificationMessage = '❌ Failed to add member. Please try again!';
+        setTimeout(() => this.showNotification = false, 3000);
+      }
     });
   }
 }

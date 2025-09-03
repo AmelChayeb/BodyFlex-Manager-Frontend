@@ -21,15 +21,15 @@ export class MemberService {
   }
 
   addMember(member: Member): Observable<Member> {
-    return this.http.post<Member>(`${this.baseUrl}/add`, member);
+    return this.http.post<Member>(`${this.baseUrl}/add-member`, member);
   }
 
   updateMember(member: Member): Observable<Member> {
-    return this.http.put<Member>(`${this.baseUrl}/update/${member.idMember}`, member);
+    return this.http.put<Member>(`${this.baseUrl}/update-member/${member.idMember}`, member);
   }
 
   deleteMember(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/delete/${id}`);
+    return this.http.delete<void>(`${this.baseUrl}/delete-member/${id}`);
   }
   // Subscriptions
   addSubscription(memberId: number, subscription: Subscription): Observable<Subscription> {
