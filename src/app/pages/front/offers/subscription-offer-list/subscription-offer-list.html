@@ -1,0 +1,176 @@
+<div class="offers-container">
+  <!-- Add Font Awesome library -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <!-- Page Header -->
+  <div class="header bg-gradient-primary">
+    <div class="container-fluid">
+      <div class="header-body">
+        <h1 class="dashboard-title">Subscription Offers</h1>
+        <p class="dashboard-subtitle">Find the perfect membership plan for your fitness journey</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container-fluid content-container">
+    <!-- Search and Filter Row -->
+    <div class="search-filter-row">
+      <div class="search-box">
+        <i class="search-icon fas fa-search"></i>
+        <input type="text"
+          class="search-input"
+          placeholder="Search offers..."
+          (input)="onSearch($event)">
+      </div>
+      <div class="add-offer">
+        <button class="btn-cute-add" (click)="openAddOffer()">
+          <i class="fas fa-plus"></i> Add Offer
+        </button>
+      </div>
+    </div>
+    
+    <!-- Category Filter Pills -->
+    <div class="category-filter">
+      <div class="filter-label">Filter by category:</div>
+      <div class="filter-pills">
+      <button class="category-pill" [class.active]="selectedCategory === 'all'" (click)="filterByCategory('all')">
+        <span class="pill-icon">👥</span> All
+      </button>
+      <ng-container *ngFor="let category of categories">
+        <button class="category-pill" 
+            [class.active]="selectedCategory === category"
+            (click)="filterByCategory(category)"
+            *ngIf="category !== 'all'">
+          <span class="pill-icon">{{ getCategoryEmoji(category) }}</span> {{ category }}
+        </button>
+      </ng-container>
+      </div>
+    </div>
+    
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredOffers.length === 0 && !loading">
+      <div class="empty-icon">🔍</div>
+      <h3>No offers found</h3>
+      <p>Try adjusting your search or filters</p>
+    </div>
+    
+    <!-- Offers Grid -->
+    <div class="offers-grid">
+      <div class="offer-card" *ngFor="let offer of filteredOffers">
+        <div class="offer-category">
+          <span class="category-icon">{{ getCategoryEmoji(offer.type) }}</span>
+          <span class="category-name">{{ offer.type }}</span>
+        </div>
+        <div class="offer-price">
+          <span class="price-value">{{ offer.price }}</span>
+          <span class="price-currency">DT</span>
+        </div>
+        <div class="offer-duration">
+          <i class="fas fa-calendar-alt"></i> {{ offer.duration ? getDurationText(offer.duration) : '' }}
+        </div>
+        <div class="offer-description">{{ offer.description }}</div>
+        <ul class="offer-features">
+          <li *ngFor="let feature of offer.features || []">
+            <i class="fas fa-check"></i> {{ feature }}
+          </li>
+        </ul>
+        <div class="offer-actions">
+          <button class="btn-select-offer">Select Offer</button>
+          <div class="admin-actions">
+            <button class="action-btn edit-btn" title="Edit Offer">
+              <span class="fa fa-edit"></span>
+            </button>
+            <button class="action-btn delete-btn" title="Delete Offer" (click)="deleteOffer(offer)">
+              <span class="fa fa-trash"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Notification -->
+  <div class="notification-cute" *ngIf="showNotification">
+    <i class="fa fa-info-circle"></i>
+    {{ notificationMessage }}
+  </div>
+  
+  <!-- Loading Indicator -->
+  <div class="loading-overlay" *ngIf="loading">
+    <div class="spinner"></div>
+    <div class="loading-text">Loading offers...</div>
+  </div>
+  
+  <!-- Add Offer Modal -->
+  <div class="blur-backdrop" *ngIf="showAddOffer" (click)="closeAddOffer()"></div>
+  <div class="add-offer-card animated-card" *ngIf="showAddOffer">
+    <form class="add-offer-form" (ngSubmit)="submitAddOffer()" (click)="$event.stopPropagation()">
+      <h4>
+        <span style="color:#5e72e4;">Add <span style="color:#825ee4;">New Offer</span> 🎁</span>
+      </h4>
+      
+      <div class="form-preview">
+        <div class="preview-card">
+          <div class="offer-category">
+            <span class="category-icon">{{ getCategoryEmoji(newOffer.type) }}</span>
+            <span class="category-name">{{ newOffer.type }}</span>
+          </div>
+          <div class="offer-price">
+            <span class="price-value">{{ newOffer.price }}</span>
+            <span class="price-currency">DT</span>
+          </div>
+          <div class="offer-duration">
+            <i class="fas fa-calendar-alt"></i> {{ getDurationText(newOffer.duration) }}
+          </div>
+          <div class="offer-description">{{ newOffer.description || 'Enter a description...' }}</div>
+          <ul class="offer-features-preview">
+            <li *ngFor="let feature of newOffer.features || []">
+              <i class="fas fa-check"></i> {{ feature || 'Feature detail...' }}
+            </li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label>Program Type</label>
+          <select [(ngModel)]="newOffer.type" name="type" required class="form-control">
+            <option *ngFor="let type of programTypes" [value]="type">{{ type }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Price (DT)</label>
+          <input type="number" [(ngModel)]="newOffer.price" name="price" required class="form-control" min="0">
+        </div>
+        <div class="form-group">
+          <label>Duration</label>
+          <select [(ngModel)]="newOffer.duration" name="duration" required class="form-control">
+            <option *ngFor="let duration of durationTypes" [value]="duration">{{ getDurationText(duration) }}</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Description</label>
+          <textarea [(ngModel)]="newOffer.description" name="description" class="form-control" rows="2"></textarea>
+        </div>
+      </div>
+      
+      <div class="features-section">
+        <label class="features-label">Features <button type="button" class="btn-add-feature" (click)="addFeature()"><i class="fas fa-plus"></i></button></label>
+        <div class="feature-row" *ngFor="let feature of newOffer.features || []; let i = index">
+          <input type="text" [(ngModel)]="newOffer.features[i]" [name]="'feature'+i" class="form-control" placeholder="Feature detail...">
+          <button type="button" class="btn-remove-feature" (click)="removeFeature(i)" *ngIf="newOffer.features && newOffer.features.length > 1">
+            <i class="fas fa-minus"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn btn-neutral" (click)="closeAddOffer()">Cancel</button>
+        <button type="submit" class="btn btn-cute-add">Add Offer</button>
+      </div>
+    </form>
+  </div>
+</div>
