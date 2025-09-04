@@ -5,4 +5,6 @@ export interface SubscriptionOffer {
   type: string;
   price: number;
   duration: Duration;
+   description?: string; // Added
+  features?: string[]; 
 }

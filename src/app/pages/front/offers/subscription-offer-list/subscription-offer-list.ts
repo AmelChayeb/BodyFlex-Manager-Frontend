@@ -1,13 +1,198 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Duration } from '../../../../models/Duration';
+import { Location } from '@angular/common';
+import { ProgramType } from '../../../../models/ProgramType';
+import { SubscriptionOffer as OfferModel } from '../../../../models/SubscriptionOffer';
+import { SubscriptionOfferService  } from '../../../../services/offers/subscription-offer';
 
 @Component({
   selector: 'app-subscription-offer-list',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './subscription-offer-list.html',
-  styleUrl: './subscription-offer-list.css'
+  styleUrls: ['./subscription-offer-list.css']
 })
-export class SubscriptionOfferList {
+export class SubscriptionOfferList implements OnInit {
+  offers: OfferModel[] = [];
+  filteredOffers: OfferModel[] = [];
+  selectedCategory: string = 'all';
+  searchTerm: string = '';
+  categories = ['all', ...Object.values(ProgramType)];
+  loading = false;
+  showNotification = false;
+  notificationMessage = '';
+  
+  // Add form related properties
+  showAddOffer = false;
+  programTypes = Object.values(ProgramType);
+  durationTypes = Object.values(Duration);
+  newOffer: OfferModel = {
+    type: ProgramType.YOGA,
+    price: 0,
+    duration: Duration.ONE_MONTH,
+    description: '',
+    features: []
+  };
 
+  constructor(private offerService: SubscriptionOfferService, private location: Location) {}
+
+  ngOnInit(): void {
+    this.loadOffers();
+  }
+  
+  // Load all offers from backend
+  loadOffers(): void {
+    this.loading = true;
+    this.offerService.getAllOffers().subscribe(
+      (data: OfferModel[]) => {
+        this.offers = data;
+        this.filteredOffers = this.offers; 
+        this.loading = false;
+      },
+      (err: any) => {
+        console.error('Error loading offers:', err);
+        this.loading = false;
+        this.showNotification = true;
+        this.notificationMessage = '❌ Failed to load subscription offers!';
+        setTimeout(() => this.showNotification = false, 3000);
+      }
+    );
+  }
+  
+  // Get readable duration
+  getDurationText(duration: Duration): string {
+    switch(duration) {
+      case Duration.ONE_MONTH: return '1 Month';
+      case Duration.THREE_MONTHS: return '3 Months';
+      case Duration.FOUR_SESSIONS: return '4 Sessions';
+      case Duration.SIX_SESSIONS: return '6 Sessions';
+      case Duration.EIGHT_SESSIONS: return '8 Sessions';
+      case Duration.SIX_MONTHS: return '6 Months';
+      case Duration.ONE_YEAR: return '1 Year';
+      default: return 'Unknown';
+    }
+  }
+  
+  // Filter by category
+  filterByCategory(category: string): void {
+    this.selectedCategory = category;
+    this.applyFilters();
+  }
+  
+  // Search filter
+  onSearch(event: Event): void {
+    this.searchTerm = (event.target as HTMLInputElement).value.toLowerCase();
+    this.applyFilters();
+  }
+  
+  // Apply filters
+  private applyFilters(): void {
+    this.filteredOffers = this.offers.filter(offer => {
+      const matchesSearch =
+        offer.type?.toLowerCase().includes(this.searchTerm) ||
+        offer.description?.toLowerCase().includes(this.searchTerm);
+        
+      const matchesCategory =
+        this.selectedCategory === 'all' ||
+        offer.type?.toLowerCase() === this.selectedCategory;
+        
+      return matchesSearch && matchesCategory;
+    });
+  }
+  
+  // Get emoji for category
+  getCategoryEmoji(category: string): string {
+    switch(category) {
+      case ProgramType.NATATION:
+      case ProgramType.SWIMMING: return '🏊';
+      case ProgramType.YOGA: return '🧘';
+      case ProgramType.CROSSFIT: return '🏋️';
+      case ProgramType.BODYBUILDING: return '💪';
+      case ProgramType.CARDIO: return '🏃';
+      default: return '👥';
+    }
+  }
+  
+  deleteOffer(offer: OfferModel): void {
+    if (!offer.idOffer) return;
+    
+    this.offerService.deleteOffer(offer.idOffer).subscribe({
+      next: () => {
+        this.showNotification = true;
+        this.notificationMessage = `🗑️ Offer "${offer.type}" (${this.getDurationText(offer.duration)}) deleted successfully!`;
+        setTimeout(() => {
+          this.showNotification = false;
+          location.reload(); // Same reload behavior as in members component
+        }, 1500);
+      },
+      error: () => {
+        this.showNotification = true;
+        this.notificationMessage = '❌ Failed to delete offer. Please try again!';
+        setTimeout(() => this.showNotification = false, 3000);
+      }
+    });
+  }
+  
+  // Open add offer modal
+  openAddOffer(): void {
+    this.showAddOffer = true;
+    this.newOffer = {
+      type: ProgramType.YOGA,
+      price: 0,
+      duration: Duration.ONE_MONTH,
+      description: '',
+      features: ['']
+    };
+  }
+
+  // Close add offer modal
+  closeAddOffer(): void {
+    this.showAddOffer = false;
+  }
+
+  // Add feature to offer
+  addFeature(): void {
+    if (!this.newOffer.features) {
+      this.newOffer.features = [];
+    }
+    this.newOffer.features.push('');
+  }
+
+  // Remove feature from offer
+  removeFeature(index: number): void {
+    if (this.newOffer.features && this.newOffer.features.length > 1) {
+      this.newOffer.features.splice(index, 1);
+    }
+  }
+
+  // Submit new offer
+  submitAddOffer(): void {
+    if (!this.newOffer.type || !this.newOffer.price) return;
+    
+    // Remove any empty features
+    if (this.newOffer.features) {
+      this.newOffer.features = this.newOffer.features.filter(f => f.trim() !== '');
+    }
+    
+    this.offerService.addOffer(this.newOffer).subscribe({
+      next: (offer) => {
+        this.offers.push(offer);
+        this.applyFilters();
+        this.showAddOffer = false;
+        this.showNotification = true;
+        this.notificationMessage = `✨ New ${offer.type} offer added successfully!`;
+        setTimeout(() => {
+          this.showNotification = false;
+          location.reload();
+        }, 1500);
+      },
+      error: () => {
+        this.showNotification = true;
+        this.notificationMessage = '❌ Failed to add offer. Please try again!';
+        setTimeout(() => this.showNotification = false, 3000);
+      }
+    });
+  }
 }

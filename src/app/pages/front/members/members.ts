@@ -8,7 +8,8 @@ import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-members',
-  imports: [CommonModule, FormsModule],
+  standalone: true,
+  imports: [ FormsModule, CommonModule ],
   templateUrl: './members.html',
   styleUrls: ['./members.css']
 })
