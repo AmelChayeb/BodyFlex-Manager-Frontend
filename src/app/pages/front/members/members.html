@@ -138,8 +138,6 @@
     </div>
 <!-- Add this in your <head> or at the top of your file if not already present -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<!-- Add this in your <head> or at the top of your file if not already present -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <!-- Add Member Modal -->
 <div class="blur-backdrop" *ngIf="showAddMember"></div>
 <div class="add-member-card animated-card" *ngIf="showAddMember">
@@ -171,25 +169,6 @@
         <select [(ngModel)]="newMember.programType" name="programType" required class="form-control">
           <option *ngFor="let type of programTypes" [ngValue]="type">{{ type }}</option>
         </select>
-      </div>
-    <!-- ===================== Additional Member Details ===================== -->
-    <div class="form-group">
-      <label>Prix</label>
-       <!--  <input type="number" [(ngModel)]="newMember.prix" name="prix" required class="form-control" min="0" /> -->
-      </div>
-      <div class="form-group">
-        <label>Reste</label>
-      <!--  <input type="number" [(ngModel)]="newMember.reste" name="reste" required class="form-control" min="0" />-->
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Start Date</label>
-         <!--  <input type="date" [(ngModel)]="newMember.startDate" name="startDate" required class="form-control" /> -->
-      </div>
-      <div class="form-group">
-        <label>End Date</label>
-        <!--   <input type="date" [(ngModel)]="newMember.endDate" name="endDate" required class="form-control" /> -->
       </div>
     </div>
     <div class="form-actions">
