@@ -7,8 +7,5 @@ export interface Member {
   age?: number;
   phoneNumber?: string;
   programType?: ProgramType;
-  prix?: number;
-  reste?: number;
-  startDate: string;
-    endDate: string;
+ 
 }

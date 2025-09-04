@@ -1,12 +1,13 @@
 import { Status } from './Status';
 import { Member } from './Member';
-import { Duration } from './Duration';
-
+import { SubscriptionOffer } from './SubscriptionOffer';
 export interface Subscription {
   idSubscription?: number;
-  type: string; 
-  price: number;
-  duration: Duration;
-  status: Status;
-  member?: Member;
+  member?: Member;              // the member this subscription belongs to
+  offer?: SubscriptionOffer;    // the chosen subscription offer
+  startDate?: string;           // ISO string from backend
+  endDate?: string;             // ISO string from backend
+  status?: Status;
+  montantPaye?: number;     // amount already paid
+  montantRestant?: number;  // amount remaining
 }

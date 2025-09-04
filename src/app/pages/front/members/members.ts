@@ -25,10 +25,7 @@ export class Members  implements OnInit {
     age: undefined,
     phoneNumber: '',
     programType: ProgramType.NATATION, 
-    prix: undefined,
-    reste: undefined,
-    startDate: '',
-    endDate: ''
+
   };
   showNotification = false;
   notificationMessage = '';

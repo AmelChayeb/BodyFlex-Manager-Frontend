@@ -31,13 +31,14 @@ export class MemberService {
   deleteMember(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/delete-member/${id}`);
   }
-  // Subscriptions
-  addSubscription(memberId: number, subscription: Subscription): Observable<Subscription> {
-    return this.http.post<Subscription>(`${this.baseUrl}/${memberId}/add-subscription`, subscription);
+ // ----------------- Subscriptions -----------------
+
+  addSubscriptionToMember(memberId: number, offerId: number): Observable<Subscription> {
+    return this.http.post<Subscription>(`${this.baseUrl}/${memberId}/add-subscription/${offerId}`, null);
   }
 
-  getSubscriptions(memberId: number): Observable<Subscription[]> {
-    return this.http.get<Subscription[]>(`${this.baseUrl}/${memberId}/get-subscriptions`);
+  getSubscriptionsByMember(memberId: number): Observable<Subscription[]> {
+    return this.http.get<Subscription[]>(`${this.baseUrl}/${memberId}/subscriptions`);
   }
 }
 
