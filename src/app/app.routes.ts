@@ -6,6 +6,7 @@ import { Users } from './pages/front/users/users';
 import { Dashboard } from './pages/front/dashboard/dashboard';
 import { Members } from './pages/front/members/members';
 import { Susbscriptions } from './pages/front/susbscriptions/susbscriptions';
+import { SubscriptionOfferList } from './pages/front/offers/subscription-offer-list/subscription-offer-list';
 
 export const routes: Routes = [
   {
@@ -16,6 +17,7 @@ export const routes: Routes = [
       { path: 'members', component: Members },
       { path: 'subscriptions', component: Susbscriptions },
       { path: 'attendance', component: Attendance },
+      { path: 'offers', component: SubscriptionOfferList },
       { path: 'staff', component: Staff },
       { path: 'users', component: Users },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }

@@ -26,6 +26,7 @@ export class Sidebar implements OnInit {
   { title: 'Members', path: '/members', icon: 'ni ni-single-02', emoji: '👤', class: '' },
   { title: 'Subscriptions', path: '/subscriptions', icon: 'ni ni-credit-card', emoji: '💳', class: '' },
   { title: 'Attendance', path: '/attendance', icon: 'ni ni-calendar-grid-58', emoji: '📅', class: '' },
+  { title: 'Subscription Offers', path: '/offers', icon: 'ni ni-tag', emoji: '🎁', class: '' }, 
   { title: 'Staff', path: '/staff', icon: 'ni ni-circle-08', emoji: '👥', class: '' },
   { title: 'Users', path: '/users', icon: 'ni ni-badge', emoji: '🔑', class: '' }
 ];
