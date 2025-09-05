@@ -36,6 +36,10 @@ export class SubscriptionOfferList implements OnInit {
     features: []
   };
 
+  // Add edit related properties
+  showEditOffer = false;
+  editingOffer: OfferModel | null = null;
+  
   constructor(private offerService: SubscriptionOfferService, private location: Location) {}
 
   ngOnInit(): void {
@@ -191,6 +195,81 @@ export class SubscriptionOfferList implements OnInit {
       error: () => {
         this.showNotification = true;
         this.notificationMessage = '❌ Failed to add offer. Please try again!';
+        setTimeout(() => this.showNotification = false, 3000);
+      }
+    });
+  }
+
+  // Open edit offer modal
+  openEditOffer(offer: OfferModel): void {
+    this.showEditOffer = true;
+    // Create a deep copy to avoid modifying the original directly
+    this.editingOffer = {
+      idOffer: offer.idOffer,
+      type: offer.type,
+      price: offer.price,
+      duration: offer.duration,
+      description: offer.description || '',
+      features: offer.features ? [...offer.features] : []
+    };
+    
+    // Ensure features is an array
+    if (!this.editingOffer.features) {
+      this.editingOffer.features = [''];
+    } else if (this.editingOffer.features.length === 0) {
+      this.editingOffer.features = [''];
+    }
+  }
+
+  // Close edit offer modal
+  closeEditOffer(): void {
+    this.showEditOffer = false;
+    this.editingOffer = null;
+  }
+
+  // Add feature to editing offer
+  addEditFeature(): void {
+    if (!this.editingOffer!.features) {
+      this.editingOffer!.features = [];
+    }
+    this.editingOffer!.features.push('');
+  }
+
+  // Remove feature from editing offer
+  removeEditFeature(index: number): void {
+    if (this.editingOffer!.features && this.editingOffer!.features.length > 1) {
+      this.editingOffer!.features.splice(index, 1);
+    }
+  }
+
+  // Submit edit offer form
+  submitEditOffer(): void {
+    if (!this.editingOffer || !this.editingOffer.type || !this.editingOffer.price) return;
+    
+    // Remove any empty features
+    if (this.editingOffer.features) {
+      this.editingOffer.features = this.editingOffer.features.filter(f => f.trim() !== '');
+    }
+    
+    this.offerService.updateOffer(this.editingOffer).subscribe({
+      next: (offer) => {
+        // Update the offer in the array
+        const index = this.offers.findIndex(o => o.idOffer === offer.idOffer);
+        if (index !== -1) {
+          this.offers[index] = offer;
+        }
+        this.applyFilters();
+        this.showEditOffer = false;
+        this.showNotification = true;
+        this.notificationMessage = `✏️ Offer "${offer.type}" updated successfully!`;
+        setTimeout(() => {
+          this.showNotification = false;
+          location.reload();
+        }, 1500);
+      },
+      error: () => {
+        this.showNotification = true;
+        this.notificationMessage = '❌ Failed to update offer. Please try again!';
         setTimeout(() => this.showNotification = false, 3000);
       }
     });

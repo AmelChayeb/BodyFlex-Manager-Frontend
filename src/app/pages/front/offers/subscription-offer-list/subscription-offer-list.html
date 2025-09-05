@@ -77,7 +77,7 @@
         <div class="offer-actions">
           <button class="btn-select-offer">Select Offer</button>
           <div class="admin-actions">
-            <button class="action-btn edit-btn" title="Edit Offer">
+            <button class="action-btn edit-btn" title="Edit Offer" (click)="openEditOffer(offer)">
               <span class="fa fa-edit"></span>
             </button>
             <button class="action-btn delete-btn" title="Delete Offer" (click)="deleteOffer(offer)">
@@ -170,6 +170,79 @@
       <div class="form-actions">
         <button type="button" class="btn btn-neutral" (click)="closeAddOffer()">Cancel</button>
         <button type="submit" class="btn btn-cute-add">Add Offer</button>
+      </div>
+    </form>
+  </div>
+  
+  <!-- Edit Offer Modal -->
+  <div class="blur-backdrop" *ngIf="showEditOffer" (click)="closeEditOffer()"></div>
+  <div class="add-offer-card animated-card" *ngIf="showEditOffer">
+    <form class="add-offer-form" (ngSubmit)="submitEditOffer()" (click)="$event.stopPropagation()">
+      <h4>
+        <span style="color:#11cdef;">Edit <span style="color:#2dce89;">Offer</span> ✏️</span>
+      </h4>
+      
+      <div class="form-preview">
+        <div class="preview-card">
+          <div class="offer-category">
+            <span class="category-icon">{{ getCategoryEmoji(editingOffer!.type) }}</span>
+            <span class="category-name">{{ editingOffer!.type }}</span>
+          </div>
+          <div class="offer-price">
+            <span class="price-value">{{ editingOffer!.price }}</span>
+            <span class="price-currency">DT</span>
+          </div>
+          <div class="offer-duration">
+            <i class="fas fa-calendar-alt"></i> {{ getDurationText(editingOffer!.duration) }}
+          </div>
+          <div class="offer-description">{{ editingOffer!.description || 'Enter a description...' }}</div>
+          <ul class="offer-features-preview">
+            <li *ngFor="let feature of editingOffer!.features || []">
+              <i class="fas fa-check"></i> {{ feature || 'Feature detail...' }}
+            </li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label>Program Type</label>
+          <select [(ngModel)]="editingOffer!.type" name="editType" required class="form-control">
+            <option *ngFor="let type of programTypes" [value]="type">{{ type }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Price (DT)</label>
+          <input type="number" [(ngModel)]="editingOffer!.price" name="editPrice" required class="form-control" min="0">
+        </div>
+        <div class="form-group">
+          <label>Duration</label>
+          <select [(ngModel)]="editingOffer!.duration" name="editDuration" required class="form-control">
+            <option *ngFor="let duration of durationTypes" [value]="duration">{{ getDurationText(duration) }}</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Description</label>
+          <textarea [(ngModel)]="editingOffer!.description" name="editDescription" class="form-control" rows="2"></textarea>
+        </div>
+      </div>
+      
+      <div class="features-section">
+        <label class="features-label">Features <button type="button" class="btn-add-feature" (click)="addEditFeature()"><i class="fas fa-plus"></i></button></label>
+        <div class="feature-row" *ngFor="let feature of editingOffer!.features || []; let i = index">
+          <input type="text" [(ngModel)]="editingOffer!.features![i]" [name]="'editFeature'+i" class="form-control" placeholder="Feature detail...">
+          <button type="button" class="btn-remove-feature" (click)="removeEditFeature(i)" *ngIf="editingOffer!.features && editingOffer!.features.length > 1">
+            <i class="fas fa-minus"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn btn-neutral" (click)="closeEditOffer()">Cancel</button>
+        <button type="submit" class="btn btn-edit-save">Save Changes</button>
       </div>
     </form>
   </div>
