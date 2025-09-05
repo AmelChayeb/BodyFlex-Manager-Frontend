@@ -609,6 +609,47 @@ textarea.form-control {
   background: #e9ecef;
 }
 
+.btn-edit-save {
+  background: linear-gradient(87deg, #11cdef 0, #1171ef 100%);
+  color: white;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-edit-save:hover {
+  background: linear-gradient(87deg, #0bbed1 0, #0e63cf 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(17, 205, 239, 0.3);
+}
+
+/* Fix number input styling */
+input[type=number].form-control {
+  -moz-appearance: textfield; /* Firefox */
+  appearance: textfield;
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 42px; /* Match the height of other inputs */
+}
+
+/* Remove spinner buttons */
+input[type=number].form-control::-webkit-outer-spin-button,
+input[type=number].form-control::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Ensure consistent form-group width */
+.form-row .form-group {
+  flex: 1 1 30%;
+  min-width: 180px;
+  max-width: calc(33.33% - 1rem);
+}
+
 @media (max-width: 991.98px) {
   .header {
     padding: 2rem 0 5rem;
@@ -648,4 +689,5 @@ textarea.form-control {
     min-width: 90%;
     padding: 1.5rem;
   }
+  
 }
