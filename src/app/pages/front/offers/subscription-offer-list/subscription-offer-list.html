@@ -160,7 +160,7 @@
       <div class="features-section">
         <label class="features-label">Features <button type="button" class="btn-add-feature" (click)="addFeature()"><i class="fas fa-plus"></i></button></label>
         <div class="feature-row" *ngFor="let feature of newOffer.features || []; let i = index">
-          <input type="text" [(ngModel)]="newOffer.features[i]" [name]="'feature'+i" class="form-control" placeholder="Feature detail...">
+          <input type="text" [name]="'feature'+i" class="form-control" placeholder="Feature detail...">
           <button type="button" class="btn-remove-feature" (click)="removeFeature(i)" *ngIf="newOffer.features && newOffer.features.length > 1">
             <i class="fas fa-minus"></i>
           </button>
