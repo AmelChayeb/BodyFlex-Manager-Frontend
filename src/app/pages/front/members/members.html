@@ -107,10 +107,10 @@
               </td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="action-btn view-btn" title="View Profile">
+                  <button class="action-btn view-btn" title="View Profile" (click)="openViewMember(member)">
                     <span class="fa fa-eye"></span>
                   </button>
-                  <button class="action-btn edit-btn" title="Edit Member">
+                  <button class="action-btn edit-btn" title="Edit Member" (click)="openEditMember(member)">
                     <span class="fa fa-edit"></span>
                   </button>
                   <button class="action-btn delete-btn" title="Delete Member" (click)="deleteMember(member)">
@@ -177,8 +177,135 @@
     </div>
   </form>
 </div>
+<!-- Edit Member Modal -->
+<div class="blur-backdrop" *ngIf="showEditMember"></div>
+<div class="add-member-card animated-card" *ngIf="showEditMember">
+  <form class="add-member-form" (ngSubmit)="submitEditMember()" #editMemberForm="ngForm" (click)="$event.stopPropagation()">
+    <h4>
+      <span style="color:#11cdef;">Edit <span style="color:#007bff;">Member</span> 📝</span>
+    </h4>
+    <div class="form-row">
+      <div class="form-group">
+        <label>First Name</label>
+        <input type="text" [(ngModel)]="editingMember!.firstName" name="firstName" required class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input type="text" [(ngModel)]="editingMember!.lastName" name="lastName" required class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" [(ngModel)]="editingMember!.age" name="age" required class="form-control" min="1" />
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" [(ngModel)]="editingMember!.phoneNumber" name="phoneNumber" required class="form-control" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Program Type</label>
+        <select [(ngModel)]="editingMember!.programType" name="programType" required class="form-control">
+          <option *ngFor="let type of programTypes" [ngValue]="type">{{ type }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-neutral" (click)="closeEditMember()">Cancel</button>
+      <button type="submit" class="btn btn-cute-add">Save Changes</button>
+    </div>
+  </form>
+</div>
 <!-- Notification -->
 <div class="notification-cute" *ngIf="showNotification">
   <i class="fa fa-check-circle"></i>
   {{ notificationMessage }}
+</div>
+<!-- View Member Profile Card -->
+<div class="blur-backdrop" *ngIf="showViewMember" (click)="closeViewMember()"></div>
+<div class="member-profile-card animated-card" *ngIf="showViewMember" (click)="$event.stopPropagation()">
+  <div class="profile-close-btn" (click)="closeViewMember()">
+    <i class="fas fa-times"></i>
+  </div>
+  
+  <div *ngIf="loadingMemberDetails" class="profile-loading">
+    <i class="fas fa-spinner fa-spin"></i>
+    <span>Loading profile...</span>
+  </div>
+  
+  <div *ngIf="!loadingMemberDetails && viewingMember" class="profile-content">
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-avatar">
+        {{ (viewingMember.firstName?.charAt(0) || '') + (viewingMember.lastName?.charAt(0) || '') }}
+      </div>
+      <div class="profile-title">
+        <h2>{{ viewingMember.firstName }} {{ viewingMember.lastName }}</h2>
+        <div class="profile-program">
+          <span class="program-emoji">{{ getProgramEmoji(viewingMember.programType) }}</span>
+          {{ viewingMember.programType }}
+        </div>
+      </div>
+    </div>
+    
+    <!-- Profile Details -->
+    <div class="profile-details">
+      <div class="detail-item">
+        <div class="detail-icon">
+          <i class="fas fa-birthday-cake"></i>
+        </div>
+        <div class="detail-info">
+          <span class="detail-label">Age</span>
+          <span class="detail-value">{{ viewingMember.age }} years</span>
+        </div>
+      </div>
+      
+      <div class="detail-item">
+        <div class="detail-icon">
+          <i class="fas fa-phone"></i>
+        </div>
+        <div class="detail-info">
+          <span class="detail-label">Phone</span>
+          <span class="detail-value">{{ viewingMember.phoneNumber }}</span>
+        </div>
+      </div>
+      
+      <div class="detail-item">
+        <div class="detail-icon">
+          <i class="fas fa-id-card"></i>
+        </div>
+        <div class="detail-info">
+          <span class="detail-label">Member ID</span>
+          <span class="detail-value">#{{ viewingMember.idMember }}</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Subscriptions Section -->
+    <div class="profile-subscriptions">
+      <h3>Active Subscriptions</h3>
+      <div *ngIf="memberSubscriptions.length === 0" class="no-subscriptions">
+        No active subscriptions found
+      </div>
+      <div *ngIf="memberSubscriptions.length > 0" class="subscriptions-list">
+        <div *ngFor="let sub of memberSubscriptions" class="subscription-item">
+          <div class="subscription-type">{{ sub.type }}</div>
+          <div class="subscription-duration">{{ sub.duration }}</div>
+          <div class="subscription-validity">
+            <i class="fas fa-calendar"></i> Valid until: {{ sub.endDate | date }}
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Actions Footer -->
+    <div class="profile-actions">
+      <button class="btn-profile-action edit" (click)="openEditMember(viewingMember); closeViewMember()">
+        <i class="fas fa-edit"></i> Edit Profile
+      </button>
+      <button class="btn-profile-action subs">
+        <i class="fas fa-ticket-alt"></i> Manage Subscriptions
+      </button>
+    </div>
+  </div>
 </div>
