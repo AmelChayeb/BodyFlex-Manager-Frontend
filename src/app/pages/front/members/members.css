@@ -973,3 +973,168 @@ background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
   transform: translateY(-2px);
   box-shadow: 0 6px 15px rgba(245, 54, 92, 0.4);
 }
+
+/* Form Section Styling */
+.form-section {
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  color: #5e72e4;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 1.2rem;
+  border-bottom: 1px solid rgba(94, 114, 228, 0.2);
+  padding-bottom: 0.6rem;
+}
+
+/* Subscription Cards Styling */
+.subscription-selection {
+  width: 100%;
+}
+
+.loading-offers, .no-offers {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  color: #8898aa;
+  font-style: italic;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 1rem;
+  box-shadow: 0 2px 5px rgba(94, 114, 228, 0.08);
+}
+
+.loading-offers i, .no-offers i {
+  color: #5e72e4;
+}
+
+.subscription-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin-top: 0.8rem;
+}
+
+.subscription-card {
+  flex: 1 1 180px;
+  max-width: calc(50% - 0.6rem);
+  min-height: 180px;
+  background: white;
+  border-radius: 1.2rem;
+  box-shadow: 0 4px 12px rgba(94, 114, 228, 0.08);
+  overflow: hidden;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.subscription-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(94, 114, 228, 0.15);
+}
+
+.subscription-card.selected {
+  border-color: #5e72e4;
+  box-shadow: 0 8px 24px rgba(94, 114, 228, 0.2);
+}
+
+.subscription-card-header {
+  padding: 0.8rem;
+  background: linear-gradient(90deg, #5e72e4 0%, #825ee4 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.program-emoji {
+  font-size: 1.3rem;
+}
+
+.program-name {
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+}
+
+.subscription-card-body {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.subscription-duration {
+  font-weight: 600;
+  color: #32325d;
+  font-size: 1.1rem;
+}
+
+.subscription-price {
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: #5e72e4;
+  margin-bottom: 0.3rem;
+}
+
+.subscription-description {
+  color: #525f7f;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.subscription-features {
+  margin: 0.5rem 0 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+  color: #525f7f;
+}
+
+.subscription-features li {
+  margin-bottom: 0.3rem;
+}
+
+/* No subscription option */
+.subscription-card.no-subscription {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+}
+
+.subscription-card.no-subscription .subscription-card-header {
+  background: linear-gradient(90deg, #8898aa 0%, #6c757d 100%);
+}
+
+.add-member-card {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.add-member-form {
+  max-width: 95%;
+}
+
+/* Subscription Details Section */
+.subscription-details {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 1.2rem;
+  box-shadow: 0 4px 12px rgba(94, 114, 228, 0.08);
+  border: 1px solid rgba(94, 114, 228, 0.1);
+}
+
+.subsection-title {
+  color: #5e72e4;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(94, 114, 228, 0.1);
+}
+
+/* Make the readonly field look slightly different */
+input[readonly] {
+  background-color: #f8f9fe;
+  border-color: #e9ecef;
+  cursor: not-allowed;
+}

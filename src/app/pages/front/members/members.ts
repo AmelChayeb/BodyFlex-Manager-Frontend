@@ -5,6 +5,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProgramType } from '../../../models/ProgramType';
 import { Location } from '@angular/common';
+import { SubscriptionOfferService } from '../../../services/offers/subscription-offer';
+import { SubscriptionOffer } from '../../../models/SubscriptionOffer';
+import { SubscriptionService } from '../../../services/susbcription/susbcription';
+import { Status } from '../../../models/Status';
 
 @Component({
   selector: 'app-members',
@@ -44,10 +48,33 @@ export class Members implements OnInit {
   memberSubscriptions: any[] = [];
   loadingMemberDetails = false;
 
-  constructor(private memberService: MemberService, private location: Location) {}
+  // Add subscription offer related properties
+  availableOffers: SubscriptionOffer[] = [];
+  selectedOfferId: number | null = null;
+  loadingOffers = false;
+
+  // Add subscription properties
+  newSubscription = {
+    startDate: this.formatDate(new Date()),
+    endDate: this.formatDate(this.addMonths(new Date(), 1)),
+    status: Status.ACTIVE,
+    montantPaye: 0,
+    montantRestant: 0
+  };
+
+  // Status options for dropdown
+  statusOptions = Object.values(Status);
+
+  constructor(
+    private memberService: MemberService, 
+    private location: Location,
+    private offerService: SubscriptionOfferService,
+    private subscriptionService: SubscriptionService
+  ) {}
 
   ngOnInit(): void {
     this.loadMembers();
+    this.loadSubscriptionOffers();
   }
 
   // Load all members from backend
@@ -62,6 +89,24 @@ export class Members implements OnInit {
       error: (err) => {
         console.error('Error loading members:', err);
         this.loading = false;
+      }
+    });
+  }
+
+  // Load all subscription offers
+  loadSubscriptionOffers(): void {
+    this.loadingOffers = true;
+    this.offerService.getAllOffers().subscribe({
+      next: (offers) => {
+        this.availableOffers = offers;
+        this.loadingOffers = false;
+        if (offers.length > 0) {
+          this.selectedOfferId = offers[0].idOffer || null;
+        }
+      },
+      error: (err) => {
+        console.error('Error loading subscription offers:', err);
+        this.loadingOffers = false;
       }
     });
   }
@@ -102,17 +147,141 @@ export class Members implements OnInit {
     this.showAddMember = false;
   }
 
+  // Helper function to format date to YYYY-MM-DD
+  formatDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  // Helper function to add months to a date
+  addMonths(date: Date, months: number): Date {
+    const result = new Date(date);
+    result.setMonth(result.getMonth() + months);
+    return result;
+  }
+
+  // Update end date based on selected offer
+  updateEndDateFromOffer(): void {
+    if (!this.selectedOfferId) return;
+    
+    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.selectedOfferId);
+    if (!selectedOffer) return;
+    
+    const startDate = new Date(this.newSubscription.startDate);
+    let endDate = new Date(startDate);
+    
+    // Determine the end date based on duration
+    switch(selectedOffer.duration) {
+      case 'ONE_MONTH':
+        endDate = this.addMonths(startDate, 1);
+        break;
+      case 'THREE_MONTHS':
+        endDate = this.addMonths(startDate, 3);
+        break;
+      case 'SIX_MONTHS':
+        endDate = this.addMonths(startDate, 6);
+        break;
+      case 'ONE_YEAR':
+        endDate = this.addMonths(startDate, 12);
+        break;
+      // Sessions-based subscriptions default to 3 months
+      case 'FOUR_SESSIONS':
+      case 'SIX_SESSIONS':
+      case 'EIGHT_SESSIONS':
+        endDate = this.addMonths(startDate, 3);
+        break;
+    }
+    
+    this.newSubscription.endDate = this.formatDate(endDate);
+    
+    // Update payment amounts
+    if (selectedOffer.price) {
+      this.newSubscription.montantRestant = selectedOffer.price;
+    }
+  }
+
+  // Update when offer is selected
+  onOfferSelect(offerId: number): void {
+    this.selectedOfferId = offerId;
+    this.updateEndDateFromOffer();
+  }
+
+  // Update remaining amount when paid amount changes
+  updateRemainingAmount(): void {
+    if (!this.selectedOfferId) return;
+    
+    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.selectedOfferId);
+    if (!selectedOffer || !selectedOffer.price) return;
+    
+    const total = selectedOffer.price;
+    const paid = this.newSubscription.montantPaye || 0;
+    
+    this.newSubscription.montantRestant = Math.max(0, total - paid);
+  }
+
+  // Submit add member with subscription
   submitAddMember(): void {
-    if (!this.newMember.firstName || !this.newMember.lastName) return;
+    if (!this.newMember.firstName || !this.newMember.lastName || !this.selectedOfferId) return;
+    
     this.memberService.addMember(this.newMember).subscribe({
       next: (member) => {
-        this.showAddMember = false;
-        this.showNotification = true;
-        this.notificationMessage = `🎉 Member "${member.firstName} ${member.lastName}" added!`;
-        setTimeout(() => {
-          this.showNotification = false;
-          location.reload(); // Reload the whole page
-        }, 1500);
+        if (this.selectedOfferId && member.idMember) {
+          // Create subscription object with our custom properties
+          this.subscriptionService.addSubscription(member.idMember, this.selectedOfferId).subscribe({
+            next: (subscription) => {
+              // Update subscription with additional details
+              const updatedSubscription = {
+                ...subscription,
+                startDate: this.newSubscription.startDate,
+                endDate: this.newSubscription.endDate,
+                status: this.newSubscription.status,
+                montantPaye: this.newSubscription.montantPaye,
+                montantRestant: this.newSubscription.montantRestant
+              };
+              
+              this.subscriptionService.updateSubscription(updatedSubscription).subscribe({
+                next: () => {
+                  this.showAddMember = false;
+                  this.showNotification = true;
+                  this.notificationMessage = `🎉 Member "${member.firstName} ${member.lastName}" added with subscription!`;
+                  setTimeout(() => {
+                    this.showNotification = false;
+                    location.reload();
+                  }, 1500);
+                },
+                error: (err) => {
+                  console.error('Error updating subscription details:', err);
+                  this.showNotification = true;
+                  this.notificationMessage = `⚠️ Member added but subscription details may be incomplete.`;
+                  setTimeout(() => {
+                    this.showNotification = false;
+                    location.reload();
+                  }, 1500);
+                }
+              });
+            },
+            error: (err) => {
+              console.error('Error adding subscription:', err);
+              this.showNotification = true;
+              this.notificationMessage = `✅ Member added but failed to add subscription!`;
+              setTimeout(() => {
+                this.showNotification = false;
+                location.reload();
+              }, 1500);
+            }
+          });
+        } else {
+          // No subscription needed
+          this.showAddMember = false;
+          this.showNotification = true;
+          this.notificationMessage = `🎉 Member "${member.firstName} ${member.lastName}" added!`;
+          setTimeout(() => {
+            this.showNotification = false;
+            location.reload();
+          }, 1500);
+        }
       },
       error: () => {
         this.showNotification = true;
@@ -121,7 +290,29 @@ export class Members implements OnInit {
       }
     });
   }
+// Filter subscription offers by program type
+  getMatchingOffers(): SubscriptionOffer[] {
+    if (!this.newMember.programType) return this.availableOffers;
+    return this.availableOffers.filter(
+      offer => offer.type === this.newMember.programType
+    );
+  }
 
+  // Get readable duration text
+  getDurationText(duration: string): string {
+    if (!duration) return 'Unknown';
+    
+    switch(duration) {
+      case 'ONE_MONTH': return '1 Month';
+      case 'THREE_MONTHS': return '3 Months';
+      case 'FOUR_SESSIONS': return '4 Sessions';
+      case 'SIX_SESSIONS': return '6 Sessions';
+      case 'EIGHT_SESSIONS': return '8 Sessions';
+      case 'SIX_MONTHS': return '6 Months';
+      case 'ONE_YEAR': return '1 Year';
+      default: return duration;
+    }
+  }
   deleteMember(member: Member): void {
     if (!member.idMember) return;
     this.memberService.deleteMember(member.idMember).subscribe({
