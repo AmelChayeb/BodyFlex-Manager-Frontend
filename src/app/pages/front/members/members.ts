@@ -63,6 +63,17 @@ export class Members implements OnInit {
     montantRestant: 0
   };
 
+  // Edit subscription related properties
+  editSelectedOfferId: number | null = null;
+  editSubscription = {
+    startDate: this.formatDate(new Date()),
+    endDate: this.formatDate(this.addMonths(new Date(), 1)),
+    status: Status.ACTIVE,
+    montantPaye: 0,
+    montantRestant: 0,
+    idSubscription: null as number | null
+  };
+
   // Status options for dropdown
   statusOptions = Object.values(Status);
 
@@ -362,6 +373,31 @@ export class Members implements OnInit {
       phoneNumber: member.phoneNumber,
       programType: member.programType
     };
+    
+    // Load subscription data if exists
+    if (member.idMember && this.memberSubscriptions[member.idMember]) {
+      const subscription = this.memberSubscriptions[member.idMember];
+      this.editSelectedOfferId = subscription.offer?.idOffer || null;
+      this.editSubscription = {
+        startDate: subscription.startDate || this.formatDate(new Date()),
+        endDate: subscription.endDate || this.formatDate(this.addMonths(new Date(), 1)),
+        status: subscription.status || Status.ACTIVE,
+        montantPaye: subscription.montantPaye || 0,
+        montantRestant: subscription.montantRestant || 0,
+        idSubscription: subscription.idSubscription || null
+      };
+    } else {
+      // Reset subscription form for members without subscription
+      this.editSelectedOfferId = null;
+      this.editSubscription = {
+        startDate: this.formatDate(new Date()),
+        endDate: this.formatDate(this.addMonths(new Date(), 1)),
+        status: Status.ACTIVE,
+        montantPaye: 0,
+        montantRestant: 0,
+        idSubscription: null
+      };
+    }
   }
 
   // Close edit member modal
@@ -370,25 +406,135 @@ export class Members implements OnInit {
     this.editingMember = null;
   }
 
+  // Add method to handle offer selection in edit form
+  onEditOfferSelect(offerId: number): void {
+    this.editSelectedOfferId = offerId;
+    this.updateEditEndDateFromOffer();
+  }
+
+  // Add method to update end date based on selected offer in edit form
+  updateEditEndDateFromOffer(): void {
+    if (!this.editSelectedOfferId) return;
+    
+    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.editSelectedOfferId);
+    if (!selectedOffer) return;
+    
+    const startDate = new Date(this.editSubscription.startDate);
+    let endDate = new Date(startDate);
+    
+    // Determine the end date based on duration
+    switch(selectedOffer.duration) {
+      case 'ONE_MONTH':
+        endDate = this.addMonths(startDate, 1);
+        break;
+      case 'THREE_MONTHS':
+        endDate = this.addMonths(startDate, 3);
+        break;
+      case 'SIX_MONTHS':
+        endDate = this.addMonths(startDate, 6);
+        break;
+      case 'ONE_YEAR':
+        endDate = this.addMonths(startDate, 12);
+        break;
+      // Sessions-based subscriptions default to 3 months
+      case 'FOUR_SESSIONS':
+      case 'SIX_SESSIONS':
+      case 'EIGHT_SESSIONS':
+        endDate = this.addMonths(startDate, 3);
+        break;
+    }
+    
+    this.editSubscription.endDate = this.formatDate(endDate);
+    
+    // Update payment amounts
+    if (selectedOffer.price) {
+      this.editSubscription.montantRestant = selectedOffer.price - this.editSubscription.montantPaye;
+    }
+  }
+
+  // Add method to update remaining amount when paid amount changes in edit form
+  updateEditRemainingAmount(): void {
+    if (!this.editSelectedOfferId) return;
+    
+    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.editSelectedOfferId);
+    if (!selectedOffer || !selectedOffer.price) return;
+    
+    const total = selectedOffer.price;
+    const paid = this.editSubscription.montantPaye || 0;
+    
+    this.editSubscription.montantRestant = Math.max(0, total - paid);
+  }
+
+  // Add method to get matching offers based on member's program type in edit form
+  getMatchingOffersForEdit(): SubscriptionOffer[] {
+    if (!this.editingMember?.programType) return this.availableOffers;
+    return this.availableOffers.filter(
+      offer => offer.type === this.editingMember!.programType
+    );
+  }
+
   // Submit edit member form
   submitEditMember(): void {
     if (!this.editingMember || !this.editingMember.firstName || !this.editingMember.lastName) return;
     
     this.memberService.updateMember(this.editingMember).subscribe({
       next: (member) => {
-        // Update the member in the array
-        const index = this.members.findIndex(m => m.idMember === member.idMember);
-        if (index !== -1) {
-          this.members[index] = member;
+        // Handle subscription update if needed
+        if (this.editSelectedOfferId && member.idMember) {
+          // If there's an existing subscription, update it
+          if (this.editSubscription.idSubscription) {
+            const updatedSubscription: Subscription = {
+              idSubscription: this.editSubscription.idSubscription,
+              startDate: this.editSubscription.startDate,
+              endDate: this.editSubscription.endDate,
+              status: this.editSubscription.status,
+              montantPaye: this.editSubscription.montantPaye,
+              montantRestant: this.editSubscription.montantRestant
+            };
+            
+            this.subscriptionService.updateSubscription(updatedSubscription).subscribe({
+              next: () => {
+                this.completeEditMember(member);
+              },
+              error: (err) => {
+                console.error('Error updating subscription:', err);
+                this.completeEditMember(member, true);
+              }
+            });
+          } else {
+            // Create a new subscription
+            this.subscriptionService.addSubscription(member.idMember, this.editSelectedOfferId).subscribe({
+              next: (subscription) => {
+                // Update subscription with additional details
+                const updatedSubscription = {
+                  ...subscription,
+                  startDate: this.editSubscription.startDate,
+                  endDate: this.editSubscription.endDate,
+                  status: this.editSubscription.status,
+                  montantPaye: this.editSubscription.montantPaye,
+                  montantRestant: this.editSubscription.montantRestant
+                };
+                
+                this.subscriptionService.updateSubscription(updatedSubscription).subscribe({
+                  next: () => {
+                    this.completeEditMember(member);
+                  },
+                  error: (err) => {
+                    console.error('Error updating new subscription details:', err);
+                    this.completeEditMember(member, true);
+                  }
+                });
+              },
+              error: (err) => {
+                console.error('Error adding subscription:', err);
+                this.completeEditMember(member, true);
+              }
+            });
+          }
+        } else {
+          // No subscription changes needed
+          this.completeEditMember(member);
         }
-        this.applyFilters();
-        this.showEditMember = false;
-        this.showNotification = true;
-        this.notificationMessage = `✏️ Member "${member.firstName} ${member.lastName}" updated successfully!`;
-        setTimeout(() => {
-          this.showNotification = false;
-          location.reload();
-        }, 1500);
       },
       error: () => {
         this.showNotification = true;
@@ -396,6 +542,50 @@ export class Members implements OnInit {
         setTimeout(() => this.showNotification = false, 3000);
       }
     });
+  }
+
+  // Helper method to complete the edit process
+  private completeEditMember(member: Member, subscriptionError: boolean = false): void {
+    // Update the member in the array
+    const index = this.members.findIndex(m => m.idMember === member.idMember);
+    if (index !== -1) {
+      this.members[index] = member;
+    }
+    
+    // Update the memberSubscriptions object so the UI reflects changes immediately
+    if (member.idMember && this.editSelectedOfferId) {
+      // Find the offer that was selected
+      const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.editSelectedOfferId);
+      
+      if (selectedOffer) {
+        // Update or create the subscription in the memberSubscriptions object
+        this.memberSubscriptions[member.idMember] = {
+          idSubscription: this.editSubscription.idSubscription,
+          offer: selectedOffer,
+          startDate: this.editSubscription.startDate,
+          endDate: this.editSubscription.endDate,
+          status: this.editSubscription.status,
+          montantPaye: this.editSubscription.montantPaye,
+          montantRestant: this.editSubscription.montantRestant
+        };
+      }
+    }
+    
+    this.applyFilters();
+    this.showEditMember = false;
+    this.showNotification = true;
+    
+    if (subscriptionError) {
+      this.notificationMessage = `✏️ Member "${member.firstName} ${member.lastName}" updated but subscription changes may not be complete!`;
+    } else {
+      this.notificationMessage = `✏️ Member "${member.firstName} ${member.lastName}" updated successfully!`;
+    }
+    
+    setTimeout(() => {
+      this.showNotification = false;
+      // Remove the reload to prevent page refresh
+      // location.reload(); 
+    }, 1500);
   }
 
   // Open view member modal
