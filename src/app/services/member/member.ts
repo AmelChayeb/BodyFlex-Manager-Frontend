@@ -17,7 +17,7 @@ export class MemberService {
 }
 
   getMemberById(id: number): Observable<Member> {
-    return this.http.get<Member>(`${this.baseUrl}/get-member/${id}`);
+    return this.http.get<Member>(`${this.baseUrl}/get-member-byId/${id}`);
   }
 
   addMember(member: Member): Observable<Member> {
@@ -25,7 +25,7 @@ export class MemberService {
   }
 
   updateMember(member: Member): Observable<Member> {
-    return this.http.put<Member>(`${this.baseUrl}/update-member/${member.idMember}`, member);
+    return this.http.put<Member>(`${this.baseUrl}/update-member`, member);
   }
 
   deleteMember(id: number): Observable<void> {
