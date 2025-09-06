@@ -78,7 +78,7 @@
               <th scope="col">Age</th>
               <th scope="col">Phone Number</th>
               <th scope="col">Program Type</th>
-              <th scope="col">Subscription Type</th>
+              <th scope="col">Offer details</th>
               <th scope="col" class="text-right">Actions</th>
             </tr>
           </thead>
@@ -103,7 +103,12 @@
                 {{ member.programType }}
               </td>
               <td>
-                subscriptiontype
+                <ng-container *ngIf="member.idMember !== undefined && memberSubscriptions[member.idMember]; else noSubscription">
+    {{ getDurationText(member.idMember !== undefined ? memberSubscriptions[member.idMember]?.offer?.duration : undefined) || 'Unknown' }}
+  </ng-container>
+  <ng-template #noSubscription>
+    <span class="text-muted">No subscription</span>
+  </ng-template>
               </td>
               <td class="text-right">
                 <div class="actions">

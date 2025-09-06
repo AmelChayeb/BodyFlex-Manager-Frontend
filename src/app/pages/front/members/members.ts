@@ -9,6 +9,7 @@ import { SubscriptionOfferService } from '../../../services/offers/subscription-
 import { SubscriptionOffer } from '../../../models/SubscriptionOffer';
 import { SubscriptionService } from '../../../services/susbcription/susbcription';
 import { Status } from '../../../models/Status';
+import { Subscription } from '../../../models/Subscription';
 
 @Component({
   selector: 'app-members',
@@ -83,7 +84,24 @@ export class Members implements OnInit {
     this.memberService.getAllMembers().subscribe({
       next: (data) => {
         this.members = data;
-        this.filteredMembers = data; // initially show all
+        this.filteredMembers = data;
+        
+        // Load subscriptions for each member
+        this.members.forEach(member => {
+          if (member.idMember) {
+            this.memberService.getSubscriptionsByMember(member.idMember).subscribe({
+              next: (subscriptions) => {
+                if (subscriptions && subscriptions.length > 0) {
+                  this.memberSubscriptions[member.idMember as number] = subscriptions[0];
+                }
+              },
+              error: (err) => {
+                console.error(`Error loading subscription for member ${member.idMember}:`, err);
+              }
+            });
+          }
+        });
+        
         this.loading = false;
       },
       error: (err) => {
