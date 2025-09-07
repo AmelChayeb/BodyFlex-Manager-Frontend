@@ -473,76 +473,49 @@ export class Members implements OnInit {
     );
   }
 
-  // Submit edit member form
-  submitEditMember(): void {
-    if (!this.editingMember || !this.editingMember.firstName || !this.editingMember.lastName) return;
-    
-    this.memberService.updateMember(this.editingMember).subscribe({
-      next: (member) => {
-        // Handle subscription update if needed
-        if (this.editSelectedOfferId && member.idMember) {
-          // If there's an existing subscription, update it
-          if (this.editSubscription.idSubscription) {
-            const updatedSubscription: Subscription = {
-              idSubscription: this.editSubscription.idSubscription,
-              startDate: this.editSubscription.startDate,
-              endDate: this.editSubscription.endDate,
-              status: this.editSubscription.status,
-              montantPaye: this.editSubscription.montantPaye,
-              montantRestant: this.editSubscription.montantRestant
-            };
-            
-            this.subscriptionService.updateSubscription(updatedSubscription).subscribe({
-              next: () => {
-                this.completeEditMember(member);
-              },
-              error: (err) => {
-                console.error('Error updating subscription:', err);
-                this.completeEditMember(member, true);
-              }
-            });
-          } else {
-            // Create a new subscription
-            this.subscriptionService.addSubscription(member.idMember, this.editSelectedOfferId).subscribe({
-              next: (subscription) => {
-                // Update subscription with additional details
-                const updatedSubscription = {
-                  ...subscription,
-                  startDate: this.editSubscription.startDate,
-                  endDate: this.editSubscription.endDate,
-                  status: this.editSubscription.status,
-                  montantPaye: this.editSubscription.montantPaye,
-                  montantRestant: this.editSubscription.montantRestant
-                };
-                
-                this.subscriptionService.updateSubscription(updatedSubscription).subscribe({
-                  next: () => {
-                    this.completeEditMember(member);
-                  },
-                  error: (err) => {
-                    console.error('Error updating new subscription details:', err);
-                    this.completeEditMember(member, true);
-                  }
-                });
-              },
-              error: (err) => {
-                console.error('Error adding subscription:', err);
-                this.completeEditMember(member, true);
-              }
-            });
+// Submit edit member form
+submitEditMember(): void {
+  if (!this.editingMember || !this.editingMember.firstName || !this.editingMember.lastName) return;
+
+  this.memberService.updateMember(this.editingMember).subscribe({
+    next: (member) => {
+      // ✅ Only handle subscription if we have one loaded
+      if (this.editSubscription.idSubscription && member.idMember) {
+        // Find the complete offer object
+        const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.editSelectedOfferId);
+        
+        const updatedSubscription: Subscription = {
+          idSubscription: this.editSubscription.idSubscription,
+          startDate: this.editSubscription.startDate,
+          endDate: this.editSubscription.endDate,
+          status: this.editSubscription.status,
+          montantPaye: this.editSubscription.montantPaye,
+          montantRestant: this.editSubscription.montantRestant,
+          member: member,
+          offer: selectedOffer as SubscriptionOffer   // use the complete offer object
+        };
+
+        this.subscriptionService.updateSubscription(updatedSubscription).subscribe({
+          next: () => this.completeEditMember(member),
+          error: (err) => {
+            console.error('❌ Error updating subscription:', err);
+            this.completeEditMember(member, true);
           }
-        } else {
-          // No subscription changes needed
-          this.completeEditMember(member);
-        }
-      },
-      error: () => {
-        this.showNotification = true;
-        this.notificationMessage = '❌ Failed to update member. Please try again!';
-        setTimeout(() => this.showNotification = false, 3000);
+        });
+      } else {
+        // ✅ No subscription edit → just update member info
+        this.completeEditMember(member);
       }
-    });
-  }
+    },
+    error: () => {
+      this.showNotification = true;
+      this.notificationMessage = '❌ Failed to update member. Please try again!';
+      setTimeout(() => this.showNotification = false, 3000);
+    }
+  });
+}
+
+
 
   // Helper method to complete the edit process
   private completeEditMember(member: Member, subscriptionError: boolean = false): void {
