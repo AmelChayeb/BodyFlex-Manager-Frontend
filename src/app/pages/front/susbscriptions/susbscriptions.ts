@@ -58,7 +58,7 @@ export class Susbscriptions implements OnInit {
   }
   
   loadAllData(): void {
-    this.loading = true;
+    this.loading = false;
     
     // Load subscriptions
     this.subscriptionService.getAllSubscriptions().subscribe({
@@ -97,10 +97,6 @@ export class Susbscriptions implements OnInit {
         return false;
       }
       
-      // Filter by member
-      if (this.filterMember && sub.member?.idMember !== this.filterMember) {
-        return false;
-      }
       
       // Filter by offer
       if (this.filterOffer && sub.offer?.idOffer !== this.filterOffer) {
@@ -281,35 +277,7 @@ export class Susbscriptions implements OnInit {
     }
   }
   
-  // Pagination controls
-  goToPage(page: number): void {
-    if (page >= 1 && page <= this.getTotalPages()) {
-      this.currentPage = page;
-    }
-  }
-  
-  getTotalPages(): number {
-    return Math.ceil(this.filteredSubscriptions.length / this.itemsPerPage);
-  }
-  
-  getPages(): number[] {
-    const totalPages = this.getTotalPages();
-    const currentPage = this.currentPage;
-    
-    if (totalPages <= 5) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
-    }
-    
-    if (currentPage <= 3) {
-      return [1, 2, 3, 4, 5];
-    }
-    
-    if (currentPage >= totalPages - 2) {
-      return [totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-    }
-    
-    return [currentPage - 2, currentPage - 1, currentPage, currentPage + 1, currentPage + 2];
-  }
+
   
   // Edit subscription
   openEditModal(subscription: Subscription): void {
@@ -372,24 +340,7 @@ export class Susbscriptions implements OnInit {
     }
   }
   
-  // Get progress percentage for subscription
-  getProgressPercentage(startDateStr: string | undefined, endDateStr: string | undefined): number {
-    if (!startDateStr || !endDateStr) return 0;
-    
-    const startDate = new Date(startDateStr).getTime();
-    const endDate = new Date(endDateStr).getTime();
-    const today = new Date().getTime();
-    
-    // If expired or not started yet
-    if (today > endDate) return 100;
-    if (today < startDate) return 0;
-    
-    const totalDuration = endDate - startDate;
-    const elapsed = today - startDate;
-    
-    return Math.min(100, Math.round((elapsed / totalDuration) * 100));
-  }
-  
+ 
   // Calculate payment progress percentage
   getPaymentProgress(paid: number | undefined, total: number | undefined): number {
     if (typeof paid !== 'number' || typeof total !== 'number' || total === 0) return 0;
@@ -416,5 +367,17 @@ export class Susbscriptions implements OnInit {
   // Calculate the total revenue
   getTotalRevenue(): number {
     return this.subscriptions.reduce((sum, s) => sum + (s.montantPaye || 0), 0);
+  }
+
+  // Add this getter to the Susbscriptions class
+  get remainingAmount(): number {
+    if (!this.editingSubscription || !this.editingSubscription.offer) {
+      return 0; // Default to 0 if no subscription or offer is selected
+    }
+
+    const totalPrice = this.editingSubscription.offer.price || 0;
+    const amountPaid = this.editingSubscription.montantPaye || 0;
+
+    return Math.max(0, totalPrice - amountPaid); // Ensure it doesn't go below 0
   }
 }

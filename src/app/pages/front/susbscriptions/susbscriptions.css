@@ -799,7 +799,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1001;
+  z-index: 1050; /* Ensure it's above other elements */
   padding: 1rem;
 }
 
@@ -825,6 +825,7 @@
   padding: 1.5rem;
   background-color: var(--background-light);
   border-bottom: 1px solid var(--border-color);
+  z-index: 1060; /* Ensure the header is above other modal content */
 }
 
 .modal-header h3 {
@@ -909,29 +910,25 @@
 
 .input-with-icon {
   position: relative;
-}
-
-.input-with-icon input {
-  width: 100%;
-  padding: 0.75rem 0.75rem 0.75rem 2.5rem;
-  border: 1px solid var(--border-color);
-  border-radius: 0.5rem;
-  font-family: inherit;
-  transition: var(--transition-standard);
-}
-
-.input-with-icon input:focus {
-  outline: none;
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(94, 114, 228, 0.1);
+  display: flex; /* Use flexbox for horizontal alignment */
+  align-items: center; /* Vertically align the icon and input */
 }
 
 .input-with-icon i {
-  position: absolute;
-  left: 0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-secondary);
+  position: absolute; /* Position the icon inside the container */
+  left: 0.75rem; /* Adjust the spacing from the left */
+  top: 50%; /* Center the icon vertically */
+  transform: translateY(-50%); /* Adjust for perfect vertical centering */
+  color: var(--text-secondary); /* Use secondary text color */
+}
+
+.input-with-icon input {
+  width: 100%; /* Ensure the input takes the full width */
+  padding: 0.5rem 0.75rem 0.5rem 2.5rem; /* Add left padding to make space for the icon */
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  transition: var(--transition-standard);
 }
 
 .select-wrapper {

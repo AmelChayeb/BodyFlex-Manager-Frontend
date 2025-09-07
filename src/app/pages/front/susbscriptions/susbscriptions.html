@@ -104,14 +104,7 @@
         <i class="fas fa-tag"></i>
       </div>
 
-      <div class="filter-dropdown">
-        <select [(ngModel)]="groupBy" (change)="applyFilters()">
-          <option value="none">No Grouping</option>
-          <option value="member">Group by Member</option>
-          <option value="offer">Group by Offer</option>
-        </select>
-        <i class="fas fa-layer-group"></i>
-      </div>
+      
     </div>
   </div>
 
@@ -181,7 +174,6 @@
                    class="fas fa-sort-{{ sortDirection === 'asc' ? 'up' : 'down' }}"></i>
               </th>
               
-              <th>Progress</th>
               <th>Payment</th>
               <th>Status</th>
               <th>Actions</th>
@@ -235,24 +227,7 @@
                 </div>
               </td>
               
-              <!-- Progress Column -->
-              <td class="progress-cell">
-                <div class="progress-bar-container">
-                  <div class="progress-bar-background"></div>
-                  <div class="progress-bar-fill" 
-                       [ngClass]="{
-                         'progress-low': getProgressPercentage(subscription.startDate, subscription.endDate) < 70,
-                         'progress-medium': getProgressPercentage(subscription.startDate, subscription.endDate) >= 70 && 
-                                          getProgressPercentage(subscription.startDate, subscription.endDate) < 90,
-                         'progress-high': getProgressPercentage(subscription.startDate, subscription.endDate) >= 90
-                       }"
-                       [style.width.%]="getProgressPercentage(subscription.startDate, subscription.endDate)">
-                  </div>
-                  <span class="progress-text">
-                    {{ getProgressPercentage(subscription.startDate, subscription.endDate) }}%
-                  </span>
-                </div>
-              </td>
+          
               
               <!-- Payment Column -->
               <td class="payment-cell">
@@ -289,31 +264,7 @@
         </table>
       </div>
       
-      <!-- Pagination -->
-      <div class="pagination-container" *ngIf="filteredSubscriptions.length > itemsPerPage">
-        <button class="pagination-button" [disabled]="currentPage === 1" (click)="goToPage(1)">
-          <i class="fas fa-angle-double-left"></i>
-        </button>
-        <button class="pagination-button" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
-          <i class="fas fa-angle-left"></i>
-        </button>
-        
-        <div class="pagination-numbers">
-          <button *ngFor="let page of getPages()" 
-                  class="page-number" 
-                  [class.active]="currentPage === page" 
-                  (click)="goToPage(page)">
-            {{ page }}
-          </button>
-        </div>
-        
-        <button class="pagination-button" [disabled]="currentPage === getTotalPages()" (click)="goToPage(currentPage + 1)">
-          <i class="fas fa-angle-right"></i>
-        </button>
-        <button class="pagination-button" [disabled]="currentPage === getTotalPages()" (click)="goToPage(getTotalPages())">
-          <i class="fas fa-angle-double-right"></i>
-        </button>
-      </div>
+      
     </div>
   </div>
   
@@ -386,16 +337,16 @@
           <div class="form-row">
             <div class="form-group">
               <label>Amount Paid (DT)</label>
-              <div class="input-with-icon">
+              <div class="input-with-icon small-input">
                 <i class="fas fa-money-bill-wave"></i>
                 <input type="number" [(ngModel)]="editingSubscription!.montantPaye">
               </div>
             </div>
             <div class="form-group">
               <label>Amount Remaining (DT)</label>
-              <div class="input-with-icon">
+              <div class="input-with-icon small-input">
                 <i class="fas fa-money-bill-wave"></i>
-                <input type="number" [(ngModel)]="editingSubscription!.montantRestant">
+                <input type="number" [value]="remainingAmount" readonly>
               </div>
             </div>
           </div>
