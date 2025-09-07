@@ -78,7 +78,7 @@
               <th scope="col">Age</th>
               <th scope="col">Phone Number</th>
               <th scope="col">Program Type</th>
-              <th scope="col">Subscription Type</th>
+              <th scope="col">Offer details</th>
               <th scope="col" class="text-right">Actions</th>
             </tr>
           </thead>
@@ -103,7 +103,12 @@
                 {{ member.programType }}
               </td>
               <td>
-                subscriptiontype
+                <ng-container *ngIf="member.idMember !== undefined && memberSubscriptions[member.idMember]; else noSubscription">
+    {{ getDurationText(member.idMember !== undefined ? memberSubscriptions[member.idMember]?.offer?.duration : undefined) || 'Unknown' }}
+  </ng-container>
+  <ng-template #noSubscription>
+    <span class="text-muted">No subscription</span>
+  </ng-template>
               </td>
               <td class="text-right">
                 <div class="actions">
@@ -145,32 +150,122 @@
     <h4>
       <span style="color:#28a745;">Add <span style="color:#007bff;">New Member</span> 🏋️‍♂️</span>
     </h4>
-    <div class="form-row">
-      <div class="form-group">
-        <label>First Name</label>
-        <input type="text" [(ngModel)]="newMember.firstName" name="firstName" required class="form-control" />
+    
+    <!-- Member Information Section -->
+    <div class="form-section">
+      <h5 class="section-title">Member Information</h5>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" [(ngModel)]="newMember.firstName" name="firstName" required class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" [(ngModel)]="newMember.lastName" name="lastName" required class="form-control" />
+        </div>
       </div>
-      <div class="form-group">
-        <label>Last Name</label>
-        <input type="text" [(ngModel)]="newMember.lastName" name="lastName" required class="form-control" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" [(ngModel)]="newMember.age" name="age" required class="form-control" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" [(ngModel)]="newMember.phoneNumber" name="phoneNumber" required class="form-control" />
+        </div>
       </div>
-      <div class="form-group">
-        <label>Age</label>
-        <input type="number" [(ngModel)]="newMember.age" name="age" required class="form-control" min="1" />
-      </div>
-      <div class="form-group">
-        <label>Phone Number</label>
-        <input type="text" [(ngModel)]="newMember.phoneNumber" name="phoneNumber" required class="form-control" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Program Type</label>
+          <select [(ngModel)]="newMember.programType" name="programType" required class="form-control">
+            <option *ngFor="let type of programTypes" [ngValue]="type">{{ type }}</option>
+          </select>
+        </div>
       </div>
     </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Program Type</label>
-        <select [(ngModel)]="newMember.programType" name="programType" required class="form-control">
-          <option *ngFor="let type of programTypes" [ngValue]="type">{{ type }}</option>
-        </select>
+
+    <!-- Subscription Section -->
+    <div class="form-section">
+      <h5 class="section-title">Subscription</h5>
+      
+      <div *ngIf="loadingOffers" class="loading-offers">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Loading available offers...</span>
+      </div>
+      
+      <div *ngIf="!loadingOffers && availableOffers.length === 0" class="no-offers">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>No subscription offers found. Please create offers first.</span>
+      </div>
+      
+      <div *ngIf="!loadingOffers && availableOffers.length > 0">
+        <!-- Subscription Plan Selection -->
+        <div class="form-row">
+          <div class="form-group subscription-selection">
+            <label>Choose a Subscription Plan</label>
+            <div class="subscription-cards">
+              <div *ngFor="let offer of getMatchingOffers()" 
+                  class="subscription-card"
+                  [class.selected]="selectedOfferId === offer.idOffer"
+                  (click)="onOfferSelect(offer.idOffer ?? 0)">
+                <div class="subscription-card-header">
+                  <span class="program-emoji">{{ getProgramEmoji(offer.type) }}</span>
+                  <span class="program-name">{{ offer.type }}</span>
+                </div>
+                <div class="subscription-card-body">
+                  <div class="subscription-duration">{{ getDurationText(offer.duration) }}</div>
+                  <div class="subscription-price">{{ offer.price }}DT</div>
+                  <div class="subscription-description" *ngIf="offer.description">{{ offer.description }}</div>
+                  <ul class="subscription-features" *ngIf="offer.features && offer.features.length > 0">
+                    <li *ngFor="let feature of offer.features">{{ feature }}</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Subscription Details -->
+        <div class="subscription-details" *ngIf="selectedOfferId">
+          <h6 class="subsection-title">Subscription Details</h6>
+          
+          <!-- Dates Row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Start Date</label>
+              <input type="date" [(ngModel)]="newSubscription.startDate" name="startDate" required class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>End Date</label>
+              <input type="date" [(ngModel)]="newSubscription.endDate" name="endDate" required class="form-control" />
+            </div>
+          </div>
+          
+          <!-- Status Row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Status</label>
+              <select [(ngModel)]="newSubscription.status" name="status" required class="form-control">
+                <option *ngFor="let status of statusOptions" [value]="status">{{ status }}</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- Payment Row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount Paid (DT)</label>
+              <input type="number" [(ngModel)]="newSubscription.montantPaye" (input)="updateRemainingAmount()" name="montantPaye" class="form-control" min="0" />
+            </div>
+            <div class="form-group">
+              <label>Amount Remaining (DT)</label>
+              <input type="number" [(ngModel)]="newSubscription.montantRestant" name="montantRestant" class="form-control" min="0" readonly />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+
     <div class="form-actions">
       <button type="button" class="btn btn-neutral" (click)="closeAddMember()">Cancel</button>
       <button type="submit" class="btn btn-cute-add">Add Member</button>
@@ -184,32 +279,122 @@
     <h4>
       <span style="color:#11cdef;">Edit <span style="color:#007bff;">Member</span> 📝</span>
     </h4>
-    <div class="form-row">
-      <div class="form-group">
-        <label>First Name</label>
-        <input type="text" [(ngModel)]="editingMember!.firstName" name="firstName" required class="form-control" />
+    
+    <!-- Member Information Section -->
+    <div class="form-section">
+      <h5 class="section-title">Member Information</h5>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" [(ngModel)]="editingMember!.firstName" name="firstName" required class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" [(ngModel)]="editingMember!.lastName" name="lastName" required class="form-control" />
+        </div>
       </div>
-      <div class="form-group">
-        <label>Last Name</label>
-        <input type="text" [(ngModel)]="editingMember!.lastName" name="lastName" required class="form-control" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" [(ngModel)]="editingMember!.age" name="age" required class="form-control" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" [(ngModel)]="editingMember!.phoneNumber" name="phoneNumber" required class="form-control" />
+        </div>
       </div>
-      <div class="form-group">
-        <label>Age</label>
-        <input type="number" [(ngModel)]="editingMember!.age" name="age" required class="form-control" min="1" />
-      </div>
-      <div class="form-group">
-        <label>Phone Number</label>
-        <input type="text" [(ngModel)]="editingMember!.phoneNumber" name="phoneNumber" required class="form-control" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Program Type</label>
+          <select [(ngModel)]="editingMember!.programType" name="programType" required class="form-control">
+            <option *ngFor="let type of programTypes" [ngValue]="type">{{ type }}</option>
+          </select>
+        </div>
       </div>
     </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Program Type</label>
-        <select [(ngModel)]="editingMember!.programType" name="programType" required class="form-control">
-          <option *ngFor="let type of programTypes" [ngValue]="type">{{ type }}</option>
-        </select>
+    
+    <!-- Subscription Section -->
+    <div class="form-section">
+      <h5 class="section-title">Subscription</h5>
+      
+      <div *ngIf="loadingOffers" class="loading-offers">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Loading available offers...</span>
+      </div>
+      
+      <div *ngIf="!loadingOffers && availableOffers.length === 0" class="no-offers">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>No subscription offers found. Please create offers first.</span>
+      </div>
+      
+      <div *ngIf="!loadingOffers && availableOffers.length > 0">
+        <!-- Subscription Plan Selection -->
+        <div class="form-row">
+          <div class="form-group subscription-selection">
+            <label>Choose a Subscription Plan</label>
+            <div class="subscription-cards">
+              <div *ngFor="let offer of getMatchingOffersForEdit()" 
+                  class="subscription-card"
+                  [class.selected]="editSelectedOfferId === offer.idOffer"
+                  (click)="onEditOfferSelect(offer.idOffer ?? 0)">
+                <div class="subscription-card-header">
+                  <span class="program-emoji">{{ getProgramEmoji(offer.type) }}</span>
+                  <span class="program-name">{{ offer.type }}</span>
+                </div>
+                <div class="subscription-card-body">
+                  <div class="subscription-duration">{{ getDurationText(offer.duration) }}</div>
+                  <div class="subscription-price">{{ offer.price }}DT</div>
+                  <div class="subscription-description" *ngIf="offer.description">{{ offer.description }}</div>
+                  <ul class="subscription-features" *ngIf="offer.features && offer.features.length > 0">
+                    <li *ngFor="let feature of offer.features">{{ feature }}</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Subscription Details -->
+        <div class="subscription-details" *ngIf="editSelectedOfferId">
+          <h6 class="subsection-title">Subscription Details</h6>
+          
+          <!-- Dates Row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Start Date</label>
+              <input type="date" [(ngModel)]="editSubscription.startDate" name="startDate" required class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>End Date</label>
+              <input type="date" [(ngModel)]="editSubscription.endDate" name="endDate" required class="form-control" />
+            </div>
+          </div>
+          
+          <!-- Status Row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Status</label>
+              <select [(ngModel)]="editSubscription.status" name="status" required class="form-control">
+                <option *ngFor="let status of statusOptions" [value]="status">{{ status }}</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- Payment Row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount Paid (DT)</label>
+              <input type="number" [(ngModel)]="editSubscription.montantPaye" (input)="updateEditRemainingAmount()" name="montantPaye" class="form-control" min="0" />
+            </div>
+            <div class="form-group">
+              <label>Amount Remaining (DT)</label>
+              <input type="number" [(ngModel)]="editSubscription.montantRestant" name="montantRestant" class="form-control" min="0" readonly />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+
     <div class="form-actions">
       <button type="button" class="btn btn-neutral" (click)="closeEditMember()">Cancel</button>
       <button type="submit" class="btn btn-cute-add">Save Changes</button>
