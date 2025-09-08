@@ -4,7 +4,6 @@ import { MemberService } from '../../../services/member/member';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProgramType } from '../../../models/ProgramType';
-import { Location } from '@angular/common';
 import { SubscriptionOfferService } from '../../../services/offers/subscription-offer';
 import { SubscriptionOffer } from '../../../models/SubscriptionOffer';
 import { SubscriptionService } from '../../../services/susbcription/susbcription';
@@ -351,10 +350,10 @@ export class Members implements OnInit {
   // Submit Edit Member Form
 submitEditMember(): void {
     if (!this.validateForm('edit')) {
-    return; // Stop submission if validation fails
+    return; 
   }
   if (!this.editingMember || !this.editingMember.firstName || !this.editingMember.lastName) {
-    return; // Ensure the member has valid data before proceeding
+    return; 
   }
 
   // Update the member details
