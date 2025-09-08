@@ -82,7 +82,6 @@ export class Members implements OnInit {
 
   constructor(
     private memberService: MemberService, 
-    private location: Location,
     private offerService: SubscriptionOfferService,
     private subscriptionService: SubscriptionService
   ) {}
@@ -606,6 +605,9 @@ submitEditMember(): void {
     this.loadingMemberDetails = true;
     this.showViewMember = true;
     
+    // Reload the member list to ensure the latest data
+    this.loadMembers();
+
     // Get detailed member info
     this.memberService.getMemberById(member.idMember).subscribe({
       next: (detailedMember) => {
@@ -639,6 +641,10 @@ submitEditMember(): void {
     this.showViewMember = false;
     this.viewingMember = null;
     this.memberSubscriptions = [];
+    
+    // Reload the member list to ensure the latest data
+    this.loadMembers();
+
   }
   
   // Get program emoji
