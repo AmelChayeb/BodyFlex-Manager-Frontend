@@ -196,7 +196,12 @@ export class Members implements OnInit {
     result.setMonth(result.getMonth() + months);
     return result;
   }
-
+  // Helper function to add weeks to a date
+  addWeeks(date: Date, weeks: number): Date {
+    const result = new Date(date);
+    result.setDate(result.getDate() + weeks * 7); // Add weeks in days
+    return result;
+  }
   // Update end date based on selected offer
   updateEndDateFromOffer(): void {
     if (!this.selectedOfferId) return;
@@ -208,26 +213,32 @@ export class Members implements OnInit {
     let endDate = new Date(startDate);
     
     // Determine the end date based on duration
-    switch(selectedOffer.duration) {
-      case 'ONE_MONTH':
-        endDate = this.addMonths(startDate, 1);
-        break;
-      case 'THREE_MONTHS':
-        endDate = this.addMonths(startDate, 3);
-        break;
-      case 'SIX_MONTHS':
-        endDate = this.addMonths(startDate, 6);
-        break;
-      case 'ONE_YEAR':
-        endDate = this.addMonths(startDate, 12);
-        break;
-      // Sessions-based subscriptions default to 3 months
-      case 'FOUR_SESSIONS':
-      case 'SIX_SESSIONS':
-      case 'EIGHT_SESSIONS':
-        endDate = this.addMonths(startDate, 3);
-        break;
-    }
+  switch (selectedOffer.duration) {
+    case 'ONE_MONTH':
+      endDate = this.addMonths(startDate, 1);
+      break;
+    case 'THREE_MONTHS':
+      endDate = this.addMonths(startDate, 3);
+      break;
+    case 'SIX_MONTHS':
+      endDate = this.addMonths(startDate, 6);
+      break;
+    case 'ONE_YEAR':
+      endDate = this.addMonths(startDate, 12);
+      break;
+    case 'FOUR_SESSIONS':
+      // 1 session per week → 4 weeks = 1 month
+      endDate = this.addWeeks(startDate, 4);
+      break;
+    case 'SIX_SESSIONS':
+      // Default to 3 months
+      endDate = this.addMonths(startDate, 3);
+      break;
+    case 'EIGHT_SESSIONS':
+      // 2 sessions per week → 4 weeks = 1 month
+      endDate = this.addWeeks(startDate, 4);
+      break;
+  }
     
     this.newSubscription.endDate = this.formatDate(endDate);
     
