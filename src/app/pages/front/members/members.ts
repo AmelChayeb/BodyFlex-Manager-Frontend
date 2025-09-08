@@ -9,6 +9,7 @@ import { SubscriptionOffer } from '../../../models/SubscriptionOffer';
 import { SubscriptionService } from '../../../services/susbcription/susbcription';
 import { Status } from '../../../models/Status';
 import { Subscription } from '../../../models/Subscription';
+import { Router } from '@angular/router'; // Import Router
 
 @Component({
   selector: 'app-members',
@@ -82,9 +83,13 @@ export class Members implements OnInit {
   constructor(
     private memberService: MemberService, 
     private offerService: SubscriptionOfferService,
-    private subscriptionService: SubscriptionService
+    private subscriptionService: SubscriptionService,
+    private router: Router // Inject Router
   ) {}
-
+// Navigate to the Subscriptions page
+  goToSubscriptions(): void {
+    this.router.navigate(['/subscriptions']); // Adjust the route as needed
+  }
   ngOnInit(): void {
     this.loadMembers();
     this.loadSubscriptionOffers();
@@ -603,9 +608,6 @@ submitEditMember(): void {
     
     this.loadingMemberDetails = true;
     this.showViewMember = true;
-    
-    // Reload the member list to ensure the latest data
-    this.loadMembers();
 
     // Get detailed member info
     this.memberService.getMemberById(member.idMember).subscribe({
@@ -640,8 +642,7 @@ submitEditMember(): void {
     this.showViewMember = false;
     this.viewingMember = null;
     this.memberSubscriptions = [];
-    
-    // Reload the member list to ensure the latest data
+     // Reload the member list to ensure the latest data
     this.loadMembers();
 
   }

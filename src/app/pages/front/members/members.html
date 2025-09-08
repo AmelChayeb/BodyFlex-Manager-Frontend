@@ -504,10 +504,10 @@
       </div>
       <div *ngIf="memberSubscriptions.length > 0" class="subscriptions-list">
         <div *ngFor="let sub of memberSubscriptions" class="subscription-item">
-          <div class="subscription-type">{{ sub.type }}</div>
-          <div class="subscription-duration">{{ sub.duration }}</div>
+          <div class="subscription-type">{{ sub?.type }}</div>
+          <div class="subscription-duration">{{ sub?.duration }}</div>
           <div class="subscription-validity">
-            <i class="fas fa-calendar"></i> Valid until: {{ sub.endDate | date }}
+            <i class="fas fa-calendar"></i> Valid until: {{ sub?.endDate | date }}
           </div>
         </div>
       </div>
@@ -518,7 +518,7 @@
       <button class="btn-profile-action edit" (click)="openEditMember(viewingMember); closeViewMember()">
         <i class="fas fa-edit"></i> Edit Profile
       </button>
-      <button class="btn-profile-action subs">
+      <button class="btn-profile-action subs" (click)="goToSubscriptions()">
         <i class="fas fa-ticket-alt"></i> Manage Subscriptions
       </button>
     </div>
