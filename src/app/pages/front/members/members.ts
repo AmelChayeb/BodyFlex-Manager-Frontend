@@ -304,6 +304,7 @@ export class Members implements OnInit {
 
   // Submit Add Member Form
   submitAddMember(): void {
+    
     if (!this.validateForm('add')) {
       return; // Stop submission if validation fails
     }
@@ -349,24 +350,53 @@ export class Members implements OnInit {
   }
 
   // Submit Edit Member Form
-  submitEditMember(): void {
+submitEditMember(): void {
     if (!this.validateForm('edit')) {
-      return; // Stop submission if validation fails
-    }
-
-    // Proceed with form submission logic
-    this.memberService.updateMember(this.editingMember!).subscribe({
-      next: (member) => {
-        this.showEditMember = false;
-        this.showNotification = true;
-        this.notificationMessage = `✏️ Member "${member.firstName} ${member.lastName}" updated successfully!`;
-        setTimeout(() => (this.showNotification = false), 1500);
-      },
-      error: (err) => {
-        console.error('Error updating member:', err);
-      }
-    });
+    return; // Stop submission if validation fails
   }
+  if (!this.editingMember || !this.editingMember.firstName || !this.editingMember.lastName) {
+    return; // Ensure the member has valid data before proceeding
+  }
+
+  // Update the member details
+  this.memberService.updateMember(this.editingMember).subscribe({
+    next: (member) => {
+      // Handle subscription update if a subscription exists
+      if (this.editSubscription.idSubscription && member.idMember) {
+        const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.editSelectedOfferId);
+
+        const updatedSubscription: Subscription = {
+          idSubscription: this.editSubscription.idSubscription,
+          startDate: this.editSubscription.startDate,
+          endDate: this.editSubscription.endDate,
+          status: this.editSubscription.status,
+          montantPaye: this.editSubscription.montantPaye,
+          montantRestant: this.editSubscription.montantRestant,
+          member: member,
+          offer: selectedOffer as SubscriptionOffer // Ensure the offer object is included
+        };
+
+        // Call the subscription update service
+        this.subscriptionService.updateSubscription(updatedSubscription).subscribe({
+          next: () => this.completeEditMember(member),
+          error: (err) => {
+            console.error('❌ Error updating subscription:', err);
+            this.completeEditMember(member, true); // Handle subscription error
+          }
+        });
+      } else {
+        // No subscription to update, just complete the member update
+        this.completeEditMember(member);
+      }
+    },
+    error: (err) => {
+      console.error('❌ Error updating member:', err);
+      this.showNotification = true;
+      this.notificationMessage = '❌ Failed to update member. Please try again!';
+      setTimeout(() => (this.showNotification = false), 3000);
+    }
+  });
+}
 
   // Filter subscription offers by program type
   getMatchingOffers(): SubscriptionOffer[] {
@@ -533,14 +563,12 @@ export class Members implements OnInit {
     if (index !== -1) {
       this.members[index] = member;
     }
-    
-    // Update the memberSubscriptions object so the UI reflects changes immediately
+
+    // Update the memberSubscriptions object to reflect subscription changes
     if (member.idMember && this.editSelectedOfferId) {
-      // Find the offer that was selected
       const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.editSelectedOfferId);
-      
+
       if (selectedOffer) {
-        // Update or create the subscription in the memberSubscriptions object
         this.memberSubscriptions[member.idMember] = {
           idSubscription: this.editSubscription.idSubscription,
           offer: selectedOffer,
@@ -552,21 +580,22 @@ export class Members implements OnInit {
         };
       }
     }
-    
+
+    // Reapply filters to update the UI
     this.applyFilters();
     this.showEditMember = false;
     this.showNotification = true;
-    
+
+    // Show appropriate notification message
     if (subscriptionError) {
-      this.notificationMessage = `✏️ Member "${member.firstName} ${member.lastName}" updated but subscription changes may not be complete!`;
+      this.notificationMessage = `✏️ Member "${member.firstName} ${member.lastName}" updated, but subscription changes may not be complete!`;
     } else {
       this.notificationMessage = `✏️ Member "${member.firstName} ${member.lastName}" updated successfully!`;
     }
-    
+
+    // Hide the notification after a delay
     setTimeout(() => {
       this.showNotification = false;
-      // Remove the reload to prevent page refresh
-      // location.reload(); 
     }, 1500);
   }
 
