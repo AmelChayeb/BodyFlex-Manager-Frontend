@@ -1,6 +1,9 @@
 /* Import Poppins font to match sidebar */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-
+/* Apply Poppins font globally */
+* {
+  font-family: 'Poppins', sans-serif;
+}
 /* Main Layout */
 :host {
   display: block;
@@ -176,9 +179,10 @@
 
 .table th, 
 .table td {
-  text-align: center; /* Center-align all table content */
-  vertical-align: middle; /* Vertically center content */
-  padding: 0.75rem; /* Add consistent padding */
+  text-align: center; 
+  font-weight: 500;
+  vertical-align: middle; 
+  padding: 0.75rem;
 }
 
 .table thead th {
@@ -209,7 +213,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  
+
    background: linear-gradient(87deg, #f5365c 0, #f56036 100%);
   display: flex;
   justify-content: center;
@@ -227,6 +231,7 @@ td .member-name {
   vertical-align: middle;
   font-weight: 600;
   color: #32325d;
+  font-size: 0.95rem;
 }
 
 .avatar-circle.female {
