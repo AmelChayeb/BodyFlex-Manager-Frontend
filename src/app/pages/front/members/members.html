@@ -507,8 +507,11 @@
           <div class="subscription-type">{{ sub?.type }}</div>
           <div class="subscription-duration">{{ sub?.duration }}</div>
           <div class="subscription-validity">
-            <i class="fas fa-calendar"></i> Valid until: {{ sub?.endDate | date }}
-          </div>
+        <i class="fas fa-calendar"></i> Start Date: {{ sub?.startDate | date }}
+      </div>
+      <div class="subscription-validity">
+        <i class="fas fa-calendar"></i> Valid until: {{ sub?.endDate | date }}
+      </div>
         </div>
       </div>
     </div>
