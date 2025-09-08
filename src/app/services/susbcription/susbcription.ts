@@ -17,10 +17,12 @@ export class SubscriptionService {
   }
 
   // Add a subscription to a member using an offer
-  addSubscription(memberId: number, offerId: number): Observable<Subscription> {
-    return this.http.post<Subscription>(`${this.baseUrl}/add/${memberId}/${offerId}`, null);
-  }
-
+  addSubscription(memberId: number, offerId: number, montantPaye: number): Observable<Subscription> {
+  return this.http.post<Subscription>(
+    `${this.baseUrl}/add/${memberId}/${offerId}?montantPaye=${montantPaye}`,
+    null
+  );
+}
   // Update subscription
   updateSubscription(subscription: Subscription): Observable<Subscription> {
     return this.http.put<Subscription>(`${this.baseUrl}/update`, subscription);

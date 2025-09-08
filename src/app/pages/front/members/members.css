@@ -702,6 +702,17 @@ background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
   font-size: 1.1rem;
   animation: notificationPop 0.4s cubic-bezier(.4,0,.2,1);
 }
+/* Style for the red asterisk */
+.required-asterisk {
+  color: red;
+  margin-left: 0.25rem;
+  font-size: 1rem;
+}
+.error-message {
+  color: #f5365c; /* Red color for errors */
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
 
 /* Place notification inside .members-container for correct stacking */
 .members-container {
