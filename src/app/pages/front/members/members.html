@@ -156,30 +156,45 @@
       <h5 class="section-title">Member Information</h5>
       <div class="form-row">
         <div class="form-group">
-          <label>First Name</label>
-          <input type="text" [(ngModel)]="newMember.firstName" name="firstName" required class="form-control" />
+          <label>First Name <span class="required-asterisk">*</span></label>
+          <input type="text" [(ngModel)]="newMember.firstName" name="firstName" class="form-control" />
+          <div *ngIf="validationErrors['firstName']" class="error-message">
+    {{ validationErrors['firstName'] }}
+  </div>
         </div>
         <div class="form-group">
-          <label>Last Name</label>
-          <input type="text" [(ngModel)]="newMember.lastName" name="lastName" required class="form-control" />
+          <label>Last Name <span class="required-asterisk">*</span></label>
+          <input type="text" [(ngModel)]="newMember.lastName" name="lastName" class="form-control" />
+          <div *ngIf="validationErrors['lastName']" class="error-message">
+    {{ validationErrors['lastName'] }}
+  </div>
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Age</label>
+          <label>Age <span class="required-asterisk">*</span></label>
           <input type="number" [(ngModel)]="newMember.age" name="age" required class="form-control" min="1" />
+          <div *ngIf="validationErrors['age']" class="error-message">
+            {{ validationErrors['age'] }}
+          </div>
         </div>
         <div class="form-group">
-          <label>Phone Number</label>
+          <label>Phone Number <span class="required-asterisk">*</span></label>
           <input type="text" [(ngModel)]="newMember.phoneNumber" name="phoneNumber" required class="form-control" />
+          <div *ngIf="validationErrors['phoneNumber']" class="error-message">
+            {{ validationErrors['phoneNumber'] }}
+          </div>
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Program Type</label>
+          <label>Program Type <span class="required-asterisk">*</span></label>
           <select [(ngModel)]="newMember.programType" name="programType" required class="form-control">
             <option *ngFor="let type of programTypes" [ngValue]="type">{{ type }}</option>
           </select>
+          <div *ngIf="validationErrors['programType']" class="error-message">
+            {{ validationErrors['programType'] }}
+          </div>
         </div>
       </div>
     </div>
@@ -238,6 +253,9 @@
             <div class="form-group">
               <label>End Date</label>
               <input type="date" [(ngModel)]="newSubscription.endDate" name="endDate" required class="form-control" />
+              <div *ngIf="validationErrors['endDate']" class="error-message">
+                {{ validationErrors['endDate'] }}
+              </div>
             </div>
           </div>
           
@@ -255,7 +273,10 @@
           <div class="form-row">
             <div class="form-group">
               <label>Amount Paid (DT)</label>
-              <input type="number" [(ngModel)]="newSubscription.montantPaye" (input)="updateRemainingAmount()" name="montantPaye" class="form-control" min="0" />
+              <input type="number" [(ngModel)]="newSubscription.montantPaye" (input)="updateRemainingAmount()" name="montantPaye" class="form-control" />
+              <div *ngIf="validationErrors['montantPaye']" class="error-message">
+    {{ validationErrors['montantPaye'] }}
+  </div>
             </div>
             <div class="form-group">
               <label>Amount Remaining (DT)</label>
@@ -285,27 +306,33 @@
       <h5 class="section-title">Member Information</h5>
       <div class="form-row">
         <div class="form-group">
-          <label>First Name</label>
-          <input type="text" [(ngModel)]="editingMember!.firstName" name="firstName" required class="form-control" />
+          <label>First Name <span class="required-asterisk">*</span></label>
+          <input type="text" [(ngModel)]="editingMember!.firstName" name="firstName" class="form-control" />
+          <div *ngIf="validationErrors['firstName']" class="error-message">
+    {{ validationErrors['firstName'] }}
+  </div>
         </div>
         <div class="form-group">
-          <label>Last Name</label>
-          <input type="text" [(ngModel)]="editingMember!.lastName" name="lastName" required class="form-control" />
+          <label>Last Name <span class="required-asterisk">*</span></label>
+          <input type="text" [(ngModel)]="editingMember!.lastName" name="lastName" class="form-control" />
+          <div *ngIf="validationErrors['lastName']" class="error-message">
+    {{ validationErrors['lastName'] }}
+  </div>
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Age</label>
+          <label>Age <span class="required-asterisk">*</span></label>
           <input type="number" [(ngModel)]="editingMember!.age" name="age" required class="form-control" min="1" />
         </div>
         <div class="form-group">
-          <label>Phone Number</label>
+          <label>Phone Number <span class="required-asterisk">*</span></label>
           <input type="text" [(ngModel)]="editingMember!.phoneNumber" name="phoneNumber" required class="form-control" />
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Program Type</label>
+          <label>Program Type <span class="required-asterisk">*</span></label>
           <select [(ngModel)]="editingMember!.programType" name="programType" required class="form-control">
             <option *ngFor="let type of programTypes" [ngValue]="type">{{ type }}</option>
           </select>
@@ -385,6 +412,9 @@
             <div class="form-group">
               <label>Amount Paid (DT)</label>
               <input type="number" [(ngModel)]="editSubscription.montantPaye" (input)="updateEditRemainingAmount()" name="montantPaye" class="form-control" min="0" />
+              <div *ngIf="validationErrors['montantPaye']" class="error-message">
+    {{ validationErrors['montantPaye'] }}
+  </div>
             </div>
             <div class="form-group">
               <label>Amount Remaining (DT)</label>

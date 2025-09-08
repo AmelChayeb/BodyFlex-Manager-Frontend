@@ -33,9 +33,12 @@ export class MemberService {
   }
  // ----------------- Subscriptions -----------------
 
-  addSubscriptionToMember(memberId: number, offerId: number): Observable<Subscription> {
-    return this.http.post<Subscription>(`${this.baseUrl}/${memberId}/add-subscription/${offerId}`, null);
-  }
+addSubscriptionToMember(memberId: number, offerId: number, montantPaye: number): Observable<Subscription> {
+  return this.http.post<Subscription>(
+    `${this.baseUrl}/${memberId}/add-subscription/${offerId}?montantPaye=${montantPaye}`,
+    null
+  );
+}
 
   getSubscriptionsByMember(memberId: number): Observable<Subscription[]> {
     return this.http.get<Subscription[]>(`${this.baseUrl}/${memberId}/subscriptions`);

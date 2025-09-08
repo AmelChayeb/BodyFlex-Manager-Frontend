@@ -77,6 +77,9 @@ export class Members implements OnInit {
   // Status options for dropdown
   statusOptions = Object.values(Status);
 
+  // Add a property to store validation errors
+  validationErrors: { [key: string]: string } = {};
+
   constructor(
     private memberService: MemberService, 
     private location: Location,
@@ -250,76 +253,122 @@ export class Members implements OnInit {
     this.newSubscription.montantRestant = Math.max(0, total - paid);
   }
 
-  // Submit add member with subscription
+  // Validation function
+  validateForm(formType: 'add' | 'edit'): boolean {
+    this.validationErrors = {}; // Reset errors
+
+    // Validate required fields
+    const member = formType === 'add' ? this.newMember : this.editingMember;
+    const subscription = formType === 'add' ? this.newSubscription : this.editSubscription;
+
+    if (!member?.firstName) {
+      this.validationErrors['firstName'] = 'First Name is required.';
+    }
+    if (!member?.lastName) {
+      this.validationErrors['lastName'] = 'Last Name is required.';
+    }
+    if (!member?.age) {
+      this.validationErrors['age'] = 'Age is required.';
+    }
+    if (!member?.phoneNumber) {
+      this.validationErrors['phoneNumber'] = 'Phone Number is required.';
+    }
+    if (!member?.programType) {
+      this.validationErrors['programType'] = 'Program Type is required.';
+    }
+
+    // Validate subscription fields
+    if (!subscription.startDate) {
+      this.validationErrors['startDate'] = 'Start Date is required.';
+    }
+    if (!subscription.endDate) {
+      this.validationErrors['endDate'] = 'End Date is required.';
+    }
+    if (!subscription.status) {
+      this.validationErrors['status'] = 'Status is required.';
+    }
+
+    // Validate montantPaye
+    const selectedOfferId = formType === 'add' ? this.selectedOfferId : this.editSelectedOfferId;
+    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === selectedOfferId);
+
+    if (selectedOffer) {
+      if (subscription.montantPaye > selectedOffer.price) {
+        this.validationErrors['montantPaye'] = `Amount Paid cannot exceed the offer price of ${selectedOffer.price} DT.`;
+      }
+    }
+
+    // Return true if no errors
+    return Object.keys(this.validationErrors).length === 0;
+  }
+
+  // Submit Add Member Form
   submitAddMember(): void {
-    if (!this.newMember.firstName || !this.newMember.lastName || !this.selectedOfferId) return;
-    
+    if (!this.validateForm('add')) {
+      return; // Stop submission if validation fails
+    }
+
+    // Proceed with form submission logic
     this.memberService.addMember(this.newMember).subscribe({
       next: (member) => {
         if (this.selectedOfferId && member.idMember) {
-          // Create subscription object with our custom properties
-          this.subscriptionService.addSubscription(member.idMember, this.selectedOfferId).subscribe({
-            next: (subscription) => {
-              // Update subscription with additional details
-              const updatedSubscription = {
-                ...subscription,
-                startDate: this.newSubscription.startDate,
-                endDate: this.newSubscription.endDate,
-                status: this.newSubscription.status,
-                montantPaye: this.newSubscription.montantPaye,
-                montantRestant: this.newSubscription.montantRestant
-              };
-              
-              this.subscriptionService.updateSubscription(updatedSubscription).subscribe({
-                next: () => {
-                  this.showAddMember = false;
-                  this.showNotification = true;
-                  this.notificationMessage = `🎉 Member "${member.firstName} ${member.lastName}" added with subscription!`;
-                  setTimeout(() => {
-                    this.showNotification = false;
-                    location.reload();
-                  }, 1500);
-                },
-                error: (err) => {
-                  console.error('Error updating subscription details:', err);
-                  this.showNotification = true;
-                  this.notificationMessage = `⚠️ Member added but subscription details may be incomplete.`;
-                  setTimeout(() => {
-                    this.showNotification = false;
-                    location.reload();
-                  }, 1500);
-                }
-              });
+          this.subscriptionService.addSubscription(member.idMember, this.selectedOfferId, this.newSubscription.montantPaye).subscribe({
+            next: () => {
+              this.showAddMember = false;
+              this.showNotification = true;
+              this.notificationMessage = `🎉 Member "${member.firstName} ${member.lastName}" added with subscription!`;
+              setTimeout(() => {
+                this.showNotification = false;
+                location.reload(); // Reload the page to reflect changes
+              }, 1500);
             },
             error: (err) => {
               console.error('Error adding subscription:', err);
               this.showNotification = true;
-              this.notificationMessage = `✅ Member added but failed to add subscription!`;
-              setTimeout(() => {
-                this.showNotification = false;
-                location.reload();
-              }, 1500);
-            }
+              this.notificationMessage = `⚠️ Member added but failed to add subscription!`;
+              setTimeout(() => (this.showNotification = false), 3000);
+            },
           });
         } else {
-          // No subscription needed
           this.showAddMember = false;
           this.showNotification = true;
           this.notificationMessage = `🎉 Member "${member.firstName} ${member.lastName}" added!`;
           setTimeout(() => {
             this.showNotification = false;
-            location.reload();
+            location.reload(); // Reload the page to reflect changes
           }, 1500);
         }
       },
-      error: () => {
+      error: (err) => {
+        console.error('Error adding member:', err);
         this.showNotification = true;
         this.notificationMessage = '❌ Failed to add member. Please try again!';
-        setTimeout(() => this.showNotification = false, 3000);
+        setTimeout(() => (this.showNotification = false), 3000);
+      },
+    });
+  }
+
+  // Submit Edit Member Form
+  submitEditMember(): void {
+    if (!this.validateForm('edit')) {
+      return; // Stop submission if validation fails
+    }
+
+    // Proceed with form submission logic
+    this.memberService.updateMember(this.editingMember!).subscribe({
+      next: (member) => {
+        this.showEditMember = false;
+        this.showNotification = true;
+        this.notificationMessage = `✏️ Member "${member.firstName} ${member.lastName}" updated successfully!`;
+        setTimeout(() => (this.showNotification = false), 1500);
+      },
+      error: (err) => {
+        console.error('Error updating member:', err);
       }
     });
   }
-// Filter subscription offers by program type
+
+  // Filter subscription offers by program type
   getMatchingOffers(): SubscriptionOffer[] {
     if (!this.newMember.programType) return this.availableOffers;
     return this.availableOffers.filter(
@@ -473,47 +522,7 @@ export class Members implements OnInit {
     );
   }
 
-// Submit edit member form
-submitEditMember(): void {
-  if (!this.editingMember || !this.editingMember.firstName || !this.editingMember.lastName) return;
 
-  this.memberService.updateMember(this.editingMember).subscribe({
-    next: (member) => {
-      // ✅ Only handle subscription if we have one loaded
-      if (this.editSubscription.idSubscription && member.idMember) {
-        // Find the complete offer object
-        const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.editSelectedOfferId);
-        
-        const updatedSubscription: Subscription = {
-          idSubscription: this.editSubscription.idSubscription,
-          startDate: this.editSubscription.startDate,
-          endDate: this.editSubscription.endDate,
-          status: this.editSubscription.status,
-          montantPaye: this.editSubscription.montantPaye,
-          montantRestant: this.editSubscription.montantRestant,
-          member: member,
-          offer: selectedOffer as SubscriptionOffer   // use the complete offer object
-        };
-
-        this.subscriptionService.updateSubscription(updatedSubscription).subscribe({
-          next: () => this.completeEditMember(member),
-          error: (err) => {
-            console.error('❌ Error updating subscription:', err);
-            this.completeEditMember(member, true);
-          }
-        });
-      } else {
-        // ✅ No subscription edit → just update member info
-        this.completeEditMember(member);
-      }
-    },
-    error: () => {
-      this.showNotification = true;
-      this.notificationMessage = '❌ Failed to update member. Please try again!';
-      setTimeout(() => this.showNotification = false, 3000);
-    }
-  });
-}
 
 
 
