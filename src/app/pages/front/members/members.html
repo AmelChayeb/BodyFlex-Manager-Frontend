@@ -477,10 +477,6 @@
       </div>
       <div class="profile-title">
         <h2>{{ viewingMember.firstName }} {{ viewingMember.lastName }}</h2>
-        <div class="profile-program">
-          <span class="program-emoji">{{ getProgramEmoji(viewingMember.programType) }}</span>
-          {{ viewingMember.programType }}
-        </div>
       </div>
     </div>
     
@@ -520,19 +516,27 @@
     <!-- Subscriptions Section -->
     <div class="profile-subscriptions">
       <h3>Active Subscriptions</h3>
+      
       <div *ngIf="memberSubscriptions.length === 0" class="no-subscriptions">
         No active subscriptions found
       </div>
       <div *ngIf="memberSubscriptions.length > 0" class="subscriptions-list">
         <div *ngFor="let sub of memberSubscriptions" class="subscription-item">
-          <div class="subscription-type">{{ sub?.type }}</div>
-          <div class="subscription-duration">{{ sub?.duration }}</div>
-          <div class="subscription-validity">
-        <i class="fas fa-calendar"></i> Start Date: {{ sub?.startDate | date }}
-      </div>
-      <div class="subscription-validity">
-        <i class="fas fa-calendar"></i> Valid until: {{ sub?.endDate | date }}
-      </div>
+          <!-- Program Type displayed before each subscription -->
+          <div class="subscription-header">
+            <span class="program-emoji">{{ getProgramEmoji(sub?.offer?.type) }}</span>
+            <span class="subscription-name">{{ sub?.offer?.type || 'Unknown Program' }}</span>
+          </div>
+          
+          <div class="subscription-info">
+            <div class="subscription-type">{{ getDurationText(sub?.offer?.duration) }}</div>
+            <div class="subscription-validity">
+          <i class="fas fa-calendar"></i> Start Date: {{ sub?.startDate | date }}
+        </div>
+        <div class="subscription-validity">
+          <i class="fas fa-calendar"></i> Valid until: {{ sub?.endDate | date }}
+        </div>
+          </div>
         </div>
       </div>
     </div>
