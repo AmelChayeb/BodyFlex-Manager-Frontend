@@ -80,6 +80,25 @@ export class Members implements OnInit {
   // Add a property to store validation errors
   validationErrors: { [key: string]: string } = {};
 
+  // Add to members.ts file
+  // Add properties to track the add subscription modal state
+  showAddSubscriptionModal = false;
+  memberForNewSubscription: Member | null = null;
+  newMemberSubscription = {
+    startDate: this.formatDate(new Date()),
+    endDate: this.formatDate(this.addMonths(new Date(), 1)),
+    status: Status.ACTIVE,
+    montantPaye: 0,
+    montantRestant: 0
+  };
+  selectedSubscriptionOfferId: number | null = null;
+
+  // For the Add Subscription modal
+  newSubscriptionProgramType: ProgramType = ProgramType.NATATION;
+
+  // Add this property to your component
+  memberAllSubscriptions: { [key: number]: any[] } = {};
+
   constructor(
     private memberService: MemberService, 
     private offerService: SubscriptionOfferService,
@@ -102,23 +121,31 @@ export class Members implements OnInit {
       next: (data) => {
         this.members = data;
         this.filteredMembers = data;
-        
-        // Load subscriptions for each member
-        this.members.forEach(member => {
+
+        // Load all subscriptions for each member
+        this.members.forEach((member) => {
           if (member.idMember) {
             this.memberService.getSubscriptionsByMember(member.idMember).subscribe({
               next: (subscriptions) => {
                 if (subscriptions && subscriptions.length > 0) {
+                  // Store the first subscription for backward compatibility
                   this.memberSubscriptions[member.idMember as number] = subscriptions[0];
+                  // Store all subscriptions
+                  this.memberAllSubscriptions[member.idMember as number] = subscriptions;
+                } else {
+                  this.memberSubscriptions[member.idMember as number] = null;
+                  this.memberAllSubscriptions[member.idMember as number] = [];
                 }
               },
               error: (err) => {
                 console.error(`Error loading subscription for member ${member.idMember}:`, err);
+                this.memberSubscriptions[member.idMember as number] = null;
+                this.memberAllSubscriptions[member.idMember as number] = [];
               }
             });
           }
         });
-        
+
         this.loading = false;
       },
       error: (err) => {
@@ -197,18 +224,25 @@ export class Members implements OnInit {
     return result;
   }
 
+  // Helper function to add weeks to a date
+  addWeeks(date: Date, weeks: number): Date {
+    const result = new Date(date);
+    result.setDate(result.getDate() + weeks * 7); // Add weeks in days
+    return result;
+  }
+
   // Update end date based on selected offer
   updateEndDateFromOffer(): void {
     if (!this.selectedOfferId) return;
-    
+
     const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.selectedOfferId);
     if (!selectedOffer) return;
-    
+
     const startDate = new Date(this.newSubscription.startDate);
     let endDate = new Date(startDate);
-    
+
     // Determine the end date based on duration
-    switch(selectedOffer.duration) {
+    switch (selectedOffer.duration) {
       case 'ONE_MONTH':
         endDate = this.addMonths(startDate, 1);
         break;
@@ -221,16 +255,22 @@ export class Members implements OnInit {
       case 'ONE_YEAR':
         endDate = this.addMonths(startDate, 12);
         break;
-      // Sessions-based subscriptions default to 3 months
       case 'FOUR_SESSIONS':
+        // 1 session per week → 4 weeks = 1 month
+        endDate = this.addWeeks(startDate, 4);
+        break;
       case 'SIX_SESSIONS':
-      case 'EIGHT_SESSIONS':
+        // Default to 3 months
         endDate = this.addMonths(startDate, 3);
         break;
+      case 'EIGHT_SESSIONS':
+        // 2 sessions per week → 4 weeks = 1 month
+        endDate = this.addWeeks(startDate, 4);
+        break;
     }
-    
+
     this.newSubscription.endDate = this.formatDate(endDate);
-    
+
     // Update payment amounts
     if (selectedOffer.price) {
       this.newSubscription.montantRestant = selectedOffer.price;
@@ -555,11 +595,165 @@ submitEditMember(): void {
     );
   }
 
+// Method to open the add subscription modal
+addSubscriptionToMember(member: Member): void {
+  this.memberForNewSubscription = member;
+  this.showAddSubscriptionModal = true;
+  
+  // Reset subscription values
+  this.selectedSubscriptionOfferId = null;
+  this.newMemberSubscription = {
+    startDate: this.formatDate(new Date()),
+    endDate: this.formatDate(this.addMonths(new Date(), 1)),
+    status: Status.ACTIVE,
+    montantPaye: 0,
+    montantRestant: 0
+  };
+  
+  // Pre-select the first matching offer if available
+  const matchingOffers = this.getMatchingOffersForMember(member);
+  if (matchingOffers.length > 0 && matchingOffers[0].idOffer) {
+    this.onSubscriptionOfferSelect(matchingOffers[0].idOffer);
+  }
+  
+  // Close the view member modal
+  this.showViewMember = false;
+}
 
+  // Method to close the add subscription modal
+  closeAddSubscriptionModal(): void {
+    this.showAddSubscriptionModal = false;
+    this.memberForNewSubscription = null;
+  }
 
+  // Update the remaining amount for new subscription
+  updateSubscriptionRemainingAmount(): void {
+    if (!this.selectedSubscriptionOfferId) return;
+    
+    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.selectedSubscriptionOfferId);
+    if (!selectedOffer || !selectedOffer.price) return;
+    
+    const total = selectedOffer.price;
+    const paid = this.newMemberSubscription.montantPaye || 0;
+    
+    this.newMemberSubscription.montantRestant = Math.max(0, total - paid);
+  }
 
+  // Handle offer selection for the new subscription
+  onSubscriptionOfferSelect(offerId: number): void {
+    this.selectedSubscriptionOfferId = offerId;
+    this.updateSubscriptionEndDateFromOffer();
+  }
 
-  // Helper method to complete the edit process
+  // Update end date based on selected offer for new subscription
+  updateSubscriptionEndDateFromOffer(): void {
+    if (!this.selectedSubscriptionOfferId) return;
+    
+    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.selectedSubscriptionOfferId);
+    if (!selectedOffer) return;
+    
+    const startDate = new Date(this.newMemberSubscription.startDate);
+    let endDate = new Date(startDate);
+    
+    // Determine the end date based on duration
+    switch(selectedOffer.duration) {
+      case 'ONE_MONTH':
+        endDate = this.addMonths(startDate, 1);
+        break;
+      case 'THREE_MONTHS':
+        endDate = this.addMonths(startDate, 3);
+        break;
+      case 'SIX_MONTHS':
+        endDate = this.addMonths(startDate, 6);
+        break;
+      case 'ONE_YEAR':
+        endDate = this.addMonths(startDate, 12);
+        break;
+      case 'FOUR_SESSIONS':
+        endDate = this.addWeeks(startDate, 4); // 1 session per week for 4 weeks
+        break;
+      case 'SIX_SESSIONS':
+        endDate = this.addMonths(startDate, 3); 
+        break;
+      case 'EIGHT_SESSIONS':
+        endDate = this.addWeeks(startDate, 4); // 2 sessions per week for 4 weeks
+        break;
+    }
+    
+    this.newMemberSubscription.endDate = this.formatDate(endDate);
+    
+    // Update payment amounts
+    if (selectedOffer.price) {
+      this.newMemberSubscription.montantRestant = selectedOffer.price;
+    }
+  }
+
+  // Submit new subscription for existing member
+  submitAddSubscription(): void {
+    if (!this.memberForNewSubscription?.idMember || !this.selectedSubscriptionOfferId) {
+      return;
+    }
+    
+    // Validate payment amount
+    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.selectedSubscriptionOfferId);
+    if (selectedOffer && this.newMemberSubscription.montantPaye > selectedOffer.price) {
+      this.validationErrors['subscriptionMontantPaye'] = `Amount Paid cannot exceed the offer price of ${selectedOffer.price} DT.`;
+      return;
+    }
+    
+    // Clear validation errors
+    this.validationErrors = {};
+    
+    // Add subscription to the member
+    this.subscriptionService.addSubscription(
+      this.memberForNewSubscription.idMember, 
+      this.selectedSubscriptionOfferId,
+      this.newMemberSubscription.montantPaye
+    ).subscribe({
+      next: () => {
+        this.showAddSubscriptionModal = false;
+        this.showNotification = true;
+        this.notificationMessage = `✅ New subscription added to ${this.memberForNewSubscription?.firstName} ${this.memberForNewSubscription?.lastName}!`;
+        setTimeout(() => {
+          this.showNotification = false;
+          this.loadMembers(); // Reload members data
+        }, 1500);
+      },
+      error: (err) => {
+        console.error('Error adding subscription:', err);
+        this.showNotification = true;
+        this.notificationMessage = '❌ Failed to add subscription. Please try again!';
+        setTimeout(() => (this.showNotification = false), 3000);
+      }
+    });
+  }
+
+ // Helper function to get matching offers for the member's program type
+getMatchingOffersForMember(member: Member | null): SubscriptionOffer[] {
+  if (!member?.programType) return this.availableOffers;
+  return this.availableOffers.filter(
+    offer => offer.type === member.programType
+  );
+}
+
+// Get offers based on selected subscription program type
+getSubscriptionTypeOffers(): SubscriptionOffer[] {
+  return this.availableOffers.filter(offer => offer.type === this.newSubscriptionProgramType);
+}
+
+// Handle program type change in add subscription form
+onSubscriptionProgramTypeChange(): void {
+  // Reset selected offer when program type changes
+  this.selectedSubscriptionOfferId = null;
+  
+  // Set the first offer of the new program type as selected if available
+  const matchingOffers = this.getSubscriptionTypeOffers();
+  if (matchingOffers.length > 0 && matchingOffers[0].idOffer) {
+    this.onSubscriptionOfferSelect(matchingOffers[0].idOffer);
+  }
+}
+
+// Helper method to complete the edit process
   private completeEditMember(member: Member, subscriptionError: boolean = false): void {
     // Update the member in the array
     const index = this.members.findIndex(m => m.idMember === member.idMember);
@@ -663,4 +857,28 @@ submitEditMember(): void {
       default: return '👤';
     }
   }
+
+  // Get all subscriptions for a member
+getMemberSubscriptions(memberId: number): any[] {
+  if (!this.memberAllSubscriptions[memberId]) {
+    return [];
+  }
+  return this.memberAllSubscriptions[memberId];
+}
+
+// Get all unique program types from a member's subscriptions
+getMemberSubscriptionTypes(memberId: number): string[] {
+  const subscriptions = this.getMemberSubscriptions(memberId);
+  if (!subscriptions || subscriptions.length === 0) {
+    return [];
+  }
+  
+  // Extract unique program types from subscriptions
+  const programTypes = subscriptions
+    .map(sub => sub.offer?.type)
+    .filter(type => !!type); // Filter out undefined/null
+  
+  // Remove duplicates
+  return [...new Set(programTypes)];
+}
 }

@@ -253,6 +253,49 @@ background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
   color: #8898aa;
 }
 
+/* Member Info Summary */
+.member-info-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: linear-gradient(135deg, #f8f9fe 0%, #edf2f7 100%);
+  border-radius: 1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 10px rgba(94, 114, 228, 0.1);
+}
+
+.member-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: white;
+}
+
+.member-details {
+  flex: 1;
+}
+
+.member-details h5 {
+  margin: 0;
+  font-weight: 600;
+  color: #32325d;
+}
+
+.member-program-type {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: #525f7f;
+}
+
 /* Plan Badges */
 .plan-badge {
   display: inline-flex;
@@ -736,34 +779,40 @@ background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
   z-index: 1050;
   background: linear-gradient(135deg, #ffffff 0%, #f8f9fe 100%);
   border-radius: 2rem;
-  width: 450px;
+  width: 700px; /* Wider card */
+  max-width: 90vw;
+  max-height: 85vh; /* Limit height to 85% of viewport height */
   box-shadow: 0 20px 60px rgba(94, 114, 228, 0.2), 0 10px 25px rgba(0, 0, 0, 0.1);
   font-family: 'Poppins', sans-serif;
-  overflow: hidden;
+  overflow: hidden; /* Hide overflow at container level */
   animation: profileCardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
   border: 2px solid rgba(94, 114, 228, 0.1);
+  display: flex;
+  flex-direction: column;
 }
 
-@keyframes profileCardIn {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+/* Make the content section scrollable */
+.profile-content {
+  overflow-y: auto; /* Enable vertical scrolling */
+  max-height: calc(85vh - 60px); /* Account for close button */
+  padding-bottom: 1rem; /* Add padding at the bottom */
 }
 
+/* Keep the close button fixed */
 .profile-close-btn {
   position: absolute;
   top: 1rem;
   right: 1rem;
-  width: 32px;
-  height: 32px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
+  z-index: 1060;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.8);
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   transition: all 0.2s;
-  z-index: 2;
 }
 
 .profile-close-btn:hover {
@@ -888,7 +937,7 @@ background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
   font-weight: 600;
 }
 
-/* Subscriptions Section */
+/* Subscriptions Section : */
 .profile-subscriptions {
   padding: 1.5rem 2rem;
   background: #f8f9fe;
@@ -911,40 +960,64 @@ background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
 
 .subscriptions-list {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap; /* Allow wrapping */
   gap: 1rem;
+  justify-content: space-between; /* Space items evenly */
 }
 
 .subscription-item {
-  background: white;
-  border-radius: 12px;
+  flex: 0 0 calc(50% - 0.5rem); /* Take up half the width minus gap */
+  background-color: rgba(245, 247, 250, 0.8);
+  border-radius: 0.75rem;
   padding: 1rem;
+  margin-bottom: 0.5rem;
+  box-shadow: 0 2px 5px rgba(50, 50, 93, 0.05);
+  transition: all 0.2s;
+}
+
+.subscription-header {
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.03);
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.subscription-header .program-emoji {
+  font-size: 1.2rem;
+  margin-right: 0.5rem;
+}
+
+.subscription-name {
+  color: #5e72e4;
+  font-size: 1rem;
+}
+
+.subscription-info {
+  padding-left: 1.75rem;
 }
 
 .subscription-type {
   font-weight: 600;
   color: #32325d;
-  font-size: 1rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.95rem;
 }
 
 .subscription-duration {
   color: #525f7f;
+  margin-bottom: 0.5rem;
   font-size: 0.9rem;
-  font-weight: 500;
 }
 
 .subscription-validity {
   color: #8898aa;
-  font-size: 0.8rem;
-  margin-top: 0.2rem;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.subscription-validity i {
+  margin-right: 0.25rem;
+  color: #5e72e4;
 }
 
 /* Profile Actions */
@@ -1156,4 +1229,42 @@ input[readonly] {
   background-color: #f8f9fe;
   border-color: #e9ecef;
   cursor: not-allowed;
+}
+
+/* Add these styles to your CSS file */
+.program-types {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.program-type-badge {
+  display: inline-flex;
+  align-items: center;
+  background-color: #edf2f7;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.8rem;
+  margin-right: 0.25rem;
+  white-space: nowrap;
+}
+
+.program-type-badge .program-emoji {
+  margin-right: 0.25rem;
+}
+
+.offer-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.offer-type {
+  background-color: #ebf4ff;
+  color: #4a5568;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.8rem;
+  display: inline-block;
+  margin-bottom: 0.25rem;
 }
