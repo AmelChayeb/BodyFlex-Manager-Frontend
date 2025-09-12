@@ -779,34 +779,40 @@ background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
   z-index: 1050;
   background: linear-gradient(135deg, #ffffff 0%, #f8f9fe 100%);
   border-radius: 2rem;
-  width: 550px;
+  width: 700px; /* Wider card */
+  max-width: 90vw;
+  max-height: 85vh; /* Limit height to 85% of viewport height */
   box-shadow: 0 20px 60px rgba(94, 114, 228, 0.2), 0 10px 25px rgba(0, 0, 0, 0.1);
   font-family: 'Poppins', sans-serif;
-  overflow: hidden;
+  overflow: hidden; /* Hide overflow at container level */
   animation: profileCardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
   border: 2px solid rgba(94, 114, 228, 0.1);
+  display: flex;
+  flex-direction: column;
 }
 
-@keyframes profileCardIn {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+/* Make the content section scrollable */
+.profile-content {
+  overflow-y: auto; /* Enable vertical scrolling */
+  max-height: calc(85vh - 60px); /* Account for close button */
+  padding-bottom: 1rem; /* Add padding at the bottom */
 }
 
+/* Keep the close button fixed */
 .profile-close-btn {
   position: absolute;
   top: 1rem;
   right: 1rem;
-  width: 32px;
-  height: 32px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
+  z-index: 1060;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.8);
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   transition: all 0.2s;
-  z-index: 2;
 }
 
 .profile-close-btn:hover {
@@ -960,17 +966,13 @@ background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
 }
 
 .subscription-item {
+  flex: 0 0 calc(50% - 0.5rem); /* Take up half the width minus gap */
   background-color: rgba(245, 247, 250, 0.8);
   border-radius: 0.75rem;
   padding: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   box-shadow: 0 2px 5px rgba(50, 50, 93, 0.05);
   transition: all 0.2s;
-}
-
-.subscription-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(50, 50, 93, 0.1);
 }
 
 .subscription-header {
