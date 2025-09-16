@@ -176,7 +176,33 @@ export class Members implements OnInit {
   // Filter by program type
   filterByClass(classType: string): void {
     this.selectedClass = classType;
-    this.applyFilters();
+    
+    if (classType === 'all') {
+      this.filteredMembers = this.members; // Show all members
+    } else {
+      // Filter members by program type or subscription program type
+      this.filteredMembers = this.members.filter(member => {
+        // Check member's primary program type
+        const matchesPrimaryType = member.programType?.toLowerCase() === classType.toLowerCase();
+        
+        // Check if any of member's subscriptions have this program type
+        const hasMatchingSubscription = member.idMember !== undefined && 
+          this.getMemberSubscriptionTypes(member.idMember)
+            .some(type => type.toLowerCase() === classType.toLowerCase());
+        
+        // Return true if either condition is met
+        return matchesPrimaryType || hasMatchingSubscription;
+      });
+    }
+    
+    // Apply search filter if there's an active search term
+    if (this.searchTerm) {
+      this.filteredMembers = this.filteredMembers.filter(member => {
+        return member.firstName?.toLowerCase().includes(this.searchTerm) ||
+               member.lastName?.toLowerCase().includes(this.searchTerm) ||
+               member.phoneNumber?.includes(this.searchTerm);
+      });
+    }
   }
 
   // Search filter
@@ -283,18 +309,30 @@ export class Members implements OnInit {
     this.updateEndDateFromOffer();
   }
 
-  // Update remaining amount when paid amount changes
-  updateRemainingAmount(): void {
-    if (!this.selectedOfferId) return;
-    
-    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.selectedOfferId);
-    if (!selectedOffer || !selectedOffer.price) return;
-    
-    const total = selectedOffer.price;
-    const paid = this.newSubscription.montantPaye || 0;
-    
-    this.newSubscription.montantRestant = Math.max(0, total - paid);
+ // Update the remaining amount calculation
+updateRemainingAmount(): void {
+  // Make sure we have a selected offer
+  const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.selectedOfferId);
+  
+  if (!selectedOffer) {
+    this.newSubscription.montantRestant = 0;
+    return;
   }
+  
+  // Get the offer price
+  const offerPrice = selectedOffer.price || 0;
+  
+  // Get the amount paid (or default to 0 if undefined or null)
+  const amountPaid = this.newSubscription.montantPaye || 0;
+  
+  // Calculate remaining amount
+  this.newSubscription.montantRestant = Math.max(0, offerPrice - amountPaid);
+  
+  // Log to verify calculation
+  console.log('Offer Price:', offerPrice);
+  console.log('Amount Paid:', amountPaid);
+  console.log('Amount Remaining:', this.newSubscription.montantRestant);
+}
 
   // Validation function
   validateForm(formType: 'add' | 'edit'): boolean {
@@ -639,11 +677,20 @@ addSubscriptionToMember(member: Member): void {
     this.newMemberSubscription.montantRestant = Math.max(0, total - paid);
   }
 
-  // Handle offer selection for the new subscription
   onSubscriptionOfferSelect(offerId: number): void {
-    this.selectedSubscriptionOfferId = offerId;
-    this.updateSubscriptionEndDateFromOffer();
+  this.selectedOfferId = offerId;
+  this.selectedSubscriptionOfferId = offerId;
+  
+  // Get the selected offer
+  const selectedOffer = this.availableOffers.find(offer => offer.idOffer === offerId);
+  
+  if (selectedOffer) {
+    // Initialize amount paid to zero when selecting a new offer
+    this.newSubscription.montantPaye = 0;
+    // Update remaining amount based on the offer price
+    this.newSubscription.montantRestant = selectedOffer.price || 0;
   }
+}
 
   // Update end date based on selected offer for new subscription
   updateSubscriptionEndDateFromOffer(): void {
@@ -841,22 +888,21 @@ onSubscriptionProgramTypeChange(): void {
 
   }
   
-  // Get program emoji
-  getProgramEmoji(programType: string | undefined): string {
-    if (!programType) return '👤';
-    
-    switch(programType.toLowerCase()) {
-      case 'natation':
-      case 'swimming': return '🏊';
-      case 'yoga': return '🧘';
-      case 'crossfit': return '🏋️';
-      case 'bodybuilding': return '💪';
-      case 'cardio': return '🏃';
-      case 'spinning': return '🚴';
-      case 'pilates': return '🤸';
-      default: return '👤';
-    }
+// Get program emoji
+getProgramEmoji(programType: string | undefined): string {
+  if (!programType) return '👤';
+  
+  switch(programType.toLowerCase()) {
+    case 'natation': return '🏊‍♂️';         // Swimming
+    case 'courscollectifs': return '👯‍♀️';  // Group fitness classes
+    case 'crossflex': return '🏋️‍♀️';      // CrossFlex
+    case 'karate': return '🥋';            // Karate (martial arts uniform)
+    case 'kickboxing': return '🥊';        // Boxing glove
+    case 'gymnsatique': return '🤸‍♀️';     // Gymnastics
+    case 'musculation': return '💪';       // Strength training
+    default: return '👤';                  // Default person icon
   }
+}
 
   // Get all subscriptions for a member
 getMemberSubscriptions(memberId: number): any[] {

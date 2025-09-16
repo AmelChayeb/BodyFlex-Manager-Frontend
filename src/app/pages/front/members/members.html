@@ -32,30 +32,36 @@
       </div>
     </div>
     
-    <!-- Class Filter Pills -->
-    <div class="class-filter">
-      <div class="filter-label">Filter by class:</div>
-      <div class="filter-pills">
-        <button class="class-pill" [class.active]="selectedClass === 'all'" (click)="filterByClass('all')">
-          <span class="pill-icon">👥</span> All
-        </button>
-        <button class="class-pill" [class.active]="selectedClass === 'yoga'" (click)="filterByClass('yoga')">
-          <span class="pill-icon">🏊</span> Natation
-        </button>
-        <button class="class-pill" [class.active]="selectedClass === 'crossfit'" (click)="filterByClass('crossfit')">
-          <span class="pill-icon">💪</span> CrossFit
-        </button>
-        <button class="class-pill" [class.active]="selectedClass === 'cardio'" (click)="filterByClass('cardio')">
-          <span class="pill-icon">🏃</span> Cardio
-        </button>
-        <button class="class-pill" [class.active]="selectedClass === 'spinning'" (click)="filterByClass('spinning')">
-          <span class="pill-icon">🚴</span> Spinning
-        </button>
-        <button class="class-pill" [class.active]="selectedClass === 'pilates'" (click)="filterByClass('pilates')">
-          <span class="pill-icon">🤸</span> Pilates
-        </button>
-      </div>
-    </div>
+  <!-- Class Filter Pills -->
+<div class="class-filter">
+  <div class="filter-label">Filter by class:</div>
+  <div class="filter-pills">
+    <button class="class-pill" [class.active]="selectedClass === 'all'" (click)="filterByClass('all')">
+      <span class="pill-icon">👥</span> All
+    </button>
+    <button class="class-pill" [class.active]="selectedClass === 'natation'" (click)="filterByClass('natation')">
+      <span class="pill-icon">🏊‍♂️</span> Natation
+    </button>
+    <button class="class-pill" [class.active]="selectedClass === 'courscollectifs'" (click)="filterByClass('courscollectifs')">
+      <span class="pill-icon">👯‍♀️</span> Cours Collectifs
+    </button>
+    <button class="class-pill" [class.active]="selectedClass === 'crossflex'" (click)="filterByClass('crossflex')">
+      <span class="pill-icon">🏋️‍♀️</span> CrossFlex
+    </button>
+    <button class="class-pill" [class.active]="selectedClass === 'karate'" (click)="filterByClass('karate')">
+      <span class="pill-icon">🥋</span> Karate
+    </button>
+    <button class="class-pill" [class.active]="selectedClass === 'kickboxing'" (click)="filterByClass('kickboxing')">
+      <span class="pill-icon">🥊</span> Kickboxing
+    </button>
+    <button class="class-pill" [class.active]="selectedClass === 'gymnsatique'" (click)="filterByClass('gymnsatique')">
+      <span class="pill-icon">🤸‍♀️</span> Gymnsatique
+    </button>
+    <button class="class-pill" [class.active]="selectedClass === 'musculation'" (click)="filterByClass('musculation')">
+      <span class="pill-icon">💪</span> Musculation
+    </button>
+  </div>
+</div>
     
     <!-- Members List Card -->
     <div class="card shadow members-card">
@@ -199,17 +205,6 @@
           <input type="text" [(ngModel)]="newMember.phoneNumber" name="phoneNumber" required class="form-control" />
           <div *ngIf="validationErrors['phoneNumber']" class="error-message">
             {{ validationErrors['phoneNumber'] }}
-          </div>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Program Type <span class="required-asterisk">*</span></label>
-          <select [(ngModel)]="newMember.programType" name="programType" required class="form-control">
-            <option *ngFor="let type of programTypes" [ngValue]="type">{{ type }}</option>
-          </select>
-          <div *ngIf="validationErrors['programType']" class="error-message">
-            {{ validationErrors['programType'] }}
           </div>
         </div>
       </div>

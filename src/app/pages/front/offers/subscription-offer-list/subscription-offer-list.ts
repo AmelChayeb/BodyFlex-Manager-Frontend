@@ -29,7 +29,7 @@ export class SubscriptionOfferList implements OnInit {
   programTypes = Object.values(ProgramType);
   durationTypes = Object.values(Duration);
   newOffer: OfferModel = {
-    type: ProgramType.YOGA,
+    type: ProgramType.MUSCULATION,
     price: 0,
     duration: Duration.ONE_MONTH,
     description: '',
@@ -106,18 +106,19 @@ export class SubscriptionOfferList implements OnInit {
     });
   }
   
-  // Get emoji for category
-  getCategoryEmoji(category: string): string {
-    switch(category) {
-      case ProgramType.NATATION:
-      case ProgramType.SWIMMING: return '🏊';
-      case ProgramType.YOGA: return '🧘';
-      case ProgramType.CROSSFIT: return '🏋️';
-      case ProgramType.BODYBUILDING: return '💪';
-      case ProgramType.CARDIO: return '🏃';
-      default: return '👥';
-    }
+// Get emoji for category
+getCategoryEmoji(category: string): string {
+  switch(category) {
+    case ProgramType.NATATION: return '🏊‍♂️'; // Swimming
+    case ProgramType.COURSCOLLECTIFS: return '👯‍♀️'; // Group fitness
+    case ProgramType.CROSSFLEX: return '🏋️‍♀️'; // CrossFlex
+    case ProgramType.KARATE: return '🥋'; // Karate (martial arts uniform)
+    case ProgramType.KICKBOXING: return '🥊'; // Boxing glove
+    case ProgramType.GYMNSATIQUE: return '🤸‍♀️'; // Person doing gymnastics/cartwheel
+    case ProgramType.MUSCULATION: return '💪'; // Flexed bicep for strength training
+    default: return '🏆'; // Trophy as default
   }
+}
   
   deleteOffer(offer: OfferModel): void {
     if (!offer.idOffer) return;
@@ -143,7 +144,7 @@ export class SubscriptionOfferList implements OnInit {
   openAddOffer(): void {
     this.showAddOffer = true;
     this.newOffer = {
-      type: ProgramType.YOGA,
+      type: ProgramType.MUSCULATION,
       price: 0,
       duration: Duration.ONE_MONTH,
       description: '',
