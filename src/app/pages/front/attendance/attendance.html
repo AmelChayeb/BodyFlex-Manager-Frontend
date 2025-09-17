@@ -3,121 +3,180 @@
 <div class="attendance-container">
     <!-- Header -->
     <div class="header bg-gradient-primary">
-        <h1 class="dashboard-title">Attendance</h1>
-        <p class="dashboard-subtitle">Mark attendance for each class and group</p>
+        <h1 class="dashboard-title">Attendance Tracker</h1>
+        <p class="dashboard-subtitle">Track and manage member attendance across sessions</p>
     </div>
 
     <div class="container-fluid content-container">
+        <!-- Calendar and filters section -->
+        <div class="calendar-section ultra-compact">
+            <div class="calendar-card">
+                <div class="calendar-header">
+                    <div class="month-navigator">
+                        <button class="nav-btn" (click)="previousMonth()">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h3 class="current-month">{{ currentMonth.substring(0,3) }} {{ currentYear }}</h3>
+                        <button class="nav-btn" (click)="nextMonth()">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <button class="expand-btn" (click)="toggleCalendarSize()" title="Expand calendar">
+                        <i class="fas fa-expand-alt"></i>
+                    </button>
+                </div>
+                
+                <div class="calendar-grid ultra-compact">
+                    <div class="weekday-header">
+                        <div class="weekday" *ngFor="let day of weekdaysShort">{{ day }}</div>
+                    </div>
+                    <div class="calendar-days">
+                        <div *ngFor="let day of calendarDays" 
+                            class="calendar-day" 
+                            [class.current-month]="day.isCurrentMonth"
+                            [class.today]="day.isToday"
+                            [class.selected]="isSelectedDate(day.date)"
+                            [class.has-attendance]="getAttendanceCount(day.date) > 0"
+                            (click)="selectDate(day.date)">
+                            {{ day.day }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
         <!-- Search and Filter Row -->
         <div class="search-filter-row">
             <div class="search-box">
                 <i class="search-icon fas fa-search"></i>
-                <input type="text" class="search-input" placeholder="Search member..." >
+                <input type="text" class="search-input" placeholder="Search member..." [(ngModel)]="searchTerm" (input)="applyFilters()">
+            </div>
+            <div class="date-display">
+                <i class="fas fa-calendar-day"></i>
+                <span>{{ selectedDate | date:'fullDate' }}</span>
+                <button class="today-btn" (click)="goToToday()">Today</button>
             </div>
         </div>
 
-        <!-- Class Filter Pills (copied from members) -->
+        <!-- Class Filter Pills -->
         <div class="class-filter">
-            <div class="filter-label">Filter by class:</div>
+            <div class="filter-label">Program:</div>
             <div class="filter-pills">
                 <button class="class-pill" [class.active]="selectedClass === 'all'" (click)="filterByClass('all')">
                     <span class="pill-icon">👥</span> All
                 </button>
                 <button class="class-pill" [class.active]="selectedClass === 'natation'" (click)="filterByClass('natation')">
-                    <span class="pill-icon">🏊</span> Natation
+                    <span class="pill-icon">🏊‍♂️</span> Natation
                 </button>
-                <button class="class-pill" [class.active]="selectedClass === 'yoga'" (click)="filterByClass('yoga')">
-                    <span class="pill-icon">🧘</span> Yoga
+                <button class="class-pill" [class.active]="selectedClass === 'courscollectifs'" (click)="filterByClass('courscollectifs')">
+                    <span class="pill-icon">👯‍♀️</span> Cours Collectifs
                 </button>
-                <button class="class-pill" [class.active]="selectedClass === 'piscine'" (click)="filterByClass('piscine')">
-                    <span class="pill-icon">🏊‍♂️</span> Accès Piscine
+                <button class="class-pill" [class.active]="selectedClass === 'crossflex'" (click)="filterByClass('crossflex')">
+                    <span class="pill-icon">🏋️‍♀️</span> CrossFlex
                 </button>
-                <button class="class-pill" [class.active]="selectedClass === 'adulte'" (click)="filterByClass('adulte')">
-                    <span class="pill-icon">🧑</span> Natation Adulte
+                <button class="class-pill" [class.active]="selectedClass === 'karate'" (click)="filterByClass('karate')">
+                    <span class="pill-icon">🥋</span> Karate
                 </button>
-            </div>
-        </div>
-
-        <!-- Group Filter Pills -->
-        <div class="class-filter">
-            <div class="filter-label">Filter by group:</div>
-            <div class="filter-pills">
-                <button class="class-pill" [class.active]="selectedGroup === 'all'" (click)="filterByGroup('all')">
-                    All
+                <button class="class-pill" [class.active]="selectedClass === 'kickboxing'" (click)="filterByClass('kickboxing')">
+                    <span class="pill-icon">🥊</span> Kickboxing
                 </button>
-                <button class="class-pill" [class.active]="selectedGroup === 'A'" (click)="filterByGroup('A')">
-                    Groupe A
+                <button class="class-pill" [class.active]="selectedClass === 'gymnsatique'" (click)="filterByClass('gymnsatique')">
+                    <span class="pill-icon">🤸‍♀️</span> Gymnsatique
                 </button>
-                <button class="class-pill" [class.active]="selectedGroup === 'B'" (click)="filterByGroup('B')">
-                    Groupe B
-                </button>
-                <button class="class-pill" [class.active]="selectedGroup === 'C'" (click)="filterByGroup('C')">
-                    Groupe C
-                </button>
-            </div>
-            <!-- Seance Type Filter Pills -->
-            <div class="filter-pills seance-type-pills">
-                <button class="class-pill" [class.active]="seanceType === 'all'" (click)="seanceType = 'all'">
-                    Tous
-                </button>
-                <button class="class-pill" [class.active]="seanceType === '8'" (click)="seanceType = '8'">
-                    8 Séances
-                </button>
-                <button class="class-pill" [class.active]="seanceType === '4'" (click)="seanceType = '4'">
-                    4 Séances
+                <button class="class-pill" [class.active]="selectedClass === 'musculation'" (click)="filterByClass('musculation')">
+                    <span class="pill-icon">💪</span> Musculation
                 </button>
             </div>
         </div>
 
-        <!-- Attendance Cards -->
-        <div class="card-list">
-            <div class="group-card" *ngFor="let group of filteredGroups">
+        <!-- Attendance Table Section -->
+        <div class="attendance-section">
+            <div class="attendance-card">
                 <div class="card-header">
-                    <h3 class="group-title">Groupe {{ group.name }}</h3>
-                </div>
-                <div class="kids-list">
-                    <!-- 8 Séances Section -->
-                    <div class="seance-group" *ngIf="seanceType === 'all' || seanceType === '8'">
-                        <div class="seance-group-title">8 Séances</div>
-                        <div>
-                            <div class="kid-row" *ngFor="let kid of group.kids | memberSearch:searchTerm" [hidden]="kid.subscription !== '8 séances'">
-                                <div class="kid-info">
-                                    <span class="kid-name">{{ kid.name }}</span>
-                                    <span class="kid-subscription badge badge-success">{{ kid.subscription }}</span>
-                                </div>
-                                <div class="seances-list long-seances-list">
-                                    <span *ngFor="let seance of kid.seances; let i = index">
-                                        <button class="btn btn-xs" [ngClass]="seance.present ? 'btn-success active' : 'btn-danger'" (click)="toggleSeance(group, kid, i)">
-                                            <i class="fa" [ngClass]="seance.present ? 'fa-check' : 'fa-times'"></i>
-                                        </button>
-                                    </span>
-                                    <!-- Fill empty buttons if less than 8 -->
-                                    <span *ngFor="let empty of [].constructor(8 - kid.seances.length)">
-                                        <button class="btn btn-xs btn-empty" disabled></button>
-                                    </span>
-                                </div>
+                    <div>
+                        <h3 class="card-title">
+                            <i class="fas fa-clipboard-check"></i>
+                            {{ selectedClass === 'all' ? 'All Programs' : selectedClass | titlecase }} - {{ selectedDate | date:'EEEE, MMM d' }}
+                        </h3>
+                        <div class="attendance-stats">
+                            <div class="stat-badge">
+                                <i class="fas fa-users"></i>
+                                <span>{{ filteredMembers.length }} Members</span>
+                            </div>
+                            <div class="stat-badge">
+                                <i class="fas fa-check-circle"></i>
+                                <span>{{ getDateAttendanceCount() }} Present</span>
                             </div>
                         </div>
                     </div>
-                    <!-- 4 Séances Section -->
-                    <div class="seance-group" *ngIf="seanceType === 'all' || seanceType === '4'">
-                        <div class="seance-group-title">4 Séances</div>
-                        <div>
-                            <div class="kid-row" *ngFor="let kid of group.kids | memberSearch:searchTerm" [hidden]="kid.subscription !== '4 séances'">
-                                <div class="kid-info">
-                                    <span class="kid-name">{{ kid.name }}</span>
-                                    <span class="kid-subscription badge badge-info">{{ kid.subscription }}</span>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <span class="legend-color present"></span>
+                            <span>Present</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color absent"></span>
+                            <span>Absent</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color disabled"></span>
+                            <span>Not Available</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color renewal"></span>
+                            <span>Renewal</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Members List -->
+                <div class="members-list">
+                    <div *ngIf="filteredMembers.length === 0" class="empty-list">
+                        <div class="empty-icon"><i class="fas fa-users-slash"></i></div>
+                        <h3>No members found</h3>
+                        <p>Try adjusting your filters or selecting a different date</p>
+                    </div>
+                    
+                    <div *ngFor="let member of filteredMembers" class="member-attendance-card">
+                        <div class="member-info">
+                            <div class="member-avatar" [ngClass]="{'renewal': hasRenewal(member)}">
+                                {{ member.firstName?.charAt(0) }}{{ member.lastName?.charAt(0) }}
+                            </div>
+                            <div class="member-details">
+                                <div class="member-name">{{ member.firstName }} {{ member.lastName }}</div>
+                                <div class="member-meta">
+                                    <span class="member-id">ID: {{ member.idMember }}</span>
+                                    <span class="member-program" [ngClass]="'program-' + member.programType?.toLowerCase()">
+                                        {{ member.programType }}
+                                    </span>
                                 </div>
-                                <div class="seances-list long-seances-list">
-                                    <span *ngFor="let seance of kid.seances; let i = index">
-                                        <button class="btn btn-xs" [ngClass]="seance.present ? 'btn-success active' : 'btn-danger'" (click)="toggleSeance(group, kid, i)">
-                                            <i class="fa" [ngClass]="seance.present ? 'fa-check' : 'fa-times'"></i>
-                                        </button>
-                                    </span>
-                                    <!-- Fill empty buttons if less than 4 -->
-                                    <span *ngFor="let empty of [].constructor(4 - kid.seances.length)">
-                                        <button class="btn btn-xs btn-empty" disabled></button>
-                                    </span>
+                            </div>
+                            <div class="subscription-info">
+                                <div class="subscription-type" [ngClass]="getSubscriptionClass(member)">
+                                    {{ getSubscriptionLabel(member) }}
+                                </div>
+                                <div class="progress-container">
+                                    <div class="progress-bar" [style.width]="getProgressWidth(member)"></div>
+                                </div>
+                                <div class="progress-text">
+                                    {{ getAttendedSessionsCount(member) }}/{{ getTotalSessions(member) }} sessions
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="sessions-tracker">
+                            <div *ngFor="let i of [0,1,2,3,4,5,6,7]; let seanceIndex = index"
+                                class="session-item"
+                                [ngClass]="{
+                                    'present': isSeancePresent(member, seanceIndex),
+                                    'absent': !isSeancePresent(member, seanceIndex) && canAttendSeance(member, seanceIndex),
+                                    'disabled': !canAttendSeance(member, seanceIndex),
+                                    'renewal-session': isRenewalSession(member, seanceIndex)
+                                }"
+                                (click)="canAttendSeance(member, seanceIndex) && toggleAttendance(member, seanceIndex)">
+                                <div class="session-number">{{ seanceIndex + 1 }}</div>
+                                <div class="session-status">
+                                    <i class="fas" [ngClass]="isSeancePresent(member, seanceIndex) ? 'fa-check' : 'fa-times'"></i>
                                 </div>
                             </div>
                         </div>
