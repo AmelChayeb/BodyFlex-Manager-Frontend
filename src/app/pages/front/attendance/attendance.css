@@ -1,253 +1,380 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
 :host {
-	display: block;
-	font-family: 'Poppins', sans-serif;
+    display: block;
+    font-family: 'Poppins', sans-serif;
 }
 
 .attendance-container {
-	position: relative;
-	width: 100%;
-	background: #f6f9fc;
-	min-height: 100vh;
+    position: relative;
+    width: 100%;
+    background: #f8f9fe;
+    min-height: 100vh;
 }
 
+/* Header Section */
 .header {
-	position: relative;
-	padding: 2.5rem 0 6rem;
-	margin-bottom: -3rem;
-	text-align: center;
-	background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%) !important;
-	border-radius: 0 0 2rem 2rem;
+    position: relative;
+    padding: 2.5rem 0 6rem;
+    margin-bottom: -3rem;
+    text-align: center;
+    background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%) !important;
+    border-radius: 0 0 2rem 2rem;
 }
 
 .dashboard-title {
-	color: white;
-	font-weight: 600;
-	font-size: 2rem;
-	margin-bottom: 0.5rem;
+    color: white;
+    font-weight: 600;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
 }
 
 .dashboard-subtitle {
-	color: rgba(255, 255, 255, 0.8);
-	font-weight: 300;
-	margin-bottom: 1rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 300;
+    margin-bottom: 1rem;
 }
 
 .container-fluid {
-	padding-left: 1.5rem;
-	padding-right: 1.5rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
 }
 
 .content-container {
-	position: relative;
-	padding-top: 1rem;
-	z-index: 10;
+    position: relative;
+    padding-top: 1rem;
+    z-index: 10;
 }
 
-.class-filter {
-	margin-bottom: 1.5rem;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1rem;
-	align-items: center;
+/* Calendar Styles */
+.calendar-section {
+    margin-bottom: 2rem;
 }
 
-.filter-label {
-	font-weight: 600;
-	color: #525f7f;
-	font-size: 0.9rem;
+.calendar-card {
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
+    padding: 1.5rem;
 }
 
-.filter-pills {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.75rem;
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
 }
 
-.class-pill {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	background-color: white;
-	border: none;
-	border-radius: 2rem;
-	padding: 0.5rem 1rem;
-	font-weight: 500;
-	color: #525f7f;
-	box-shadow: 0 2px 5px rgba(50, 50, 93, 0.08);
-	transition: all 0.2s ease;
-	cursor: pointer;
+.month-navigator {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
 }
 
-.class-pill:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 4px 8px rgba(50, 50, 93, 0.15);
-	color: #5e72e4;
+.nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background-color: #f8f9fe;
+    color: #5e72e4;
+    cursor: pointer;
+    transition: all 0.2s;
 }
 
-.class-pill.active {
-	background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
-	color: white;
-	box-shadow: 0 4px 10px rgba(94, 114, 228, 0.3);
+.nav-btn:hover {
+    background-color: #eaecf4;
+    transform: translateY(-2px);
 }
 
-.pill-icon {
-	font-size: 1.1rem;
-	line-height: 1;
+.current-month {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #32325d;
+    margin: 0;
 }
 
-.card-list {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 2rem;
-	justify-content: center;
-	margin-top: 1rem;
+.view-selector {
+    display: flex;
+    gap: 0.5rem;
+    background-color: #f8f9fe;
+    border-radius: 0.75rem;
+    padding: 0.25rem;
 }
 
-
-.group-card {
-	background: #fff;
-	border-radius: 1.5rem;
-	box-shadow: 0 7px 14px rgba(50,50,93,0.09), 0 3px 6px rgba(0,0,0,0.07);
-	padding: 2.2rem 2.2rem 2rem 2.2rem;
-	min-width: 600px;
-	max-width: 900px;
-	width: 100%;
-	margin-bottom: 2rem;
-	transition: box-shadow 0.3s;
-	display: flex;
-	flex-direction: column;
-	gap: 1.5rem;
+.view-btn {
+    border: none;
+    background: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #8898aa;
+    cursor: pointer;
+    transition: all 0.2s;
 }
 
-.card-header {
-	margin-bottom: 0.5rem;
+.view-btn.active {
+    background-color: white;
+    color: #5e72e4;
+    box-shadow: 0 2px 4px rgba(50, 50, 93, 0.1);
 }
 
-.group-title {
-	font-size: 1.1rem;
-	font-weight: 600;
-	color: #11cdef;
-	margin: 0;
+.calendar-grid {
+    width: 100%;
 }
 
-
-.kids-list {
-	display: flex;
-	flex-direction: row;
-	gap: 2.5rem;
-	flex-wrap: wrap;
-	justify-content: flex-start;
+.weekday-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
 }
 
-.seance-group {
-	display: flex;
-	flex-direction: column;
-	gap: 1.5rem;
-	min-width: 250px;
+.weekday {
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #8898aa;
+    padding: 0.5rem;
+    text-transform: uppercase;
 }
 
-.seance-group-title {
-	font-size: 1.1rem;
-	font-weight: 600;
-	color: #5e72e4;
-	margin-bottom: 0.5rem;
-	letter-spacing: 1px;
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
 }
 
-
-.kid-row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	background: #f6f9fc;
-	border-radius: 1rem;
-	padding: 1.2rem 1.5rem;
-	box-shadow: 0 2px 6px rgba(50,50,93,0.07);
-	transition: background 0.2s;
-	min-width: 250px;
-	margin-bottom: 0.5rem;
+.calendar-day {
+    aspect-ratio: 1;
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    background-color: #f8f9fe;
 }
 
-.kid-row:hover {
-	background: #e9ecef;
+.calendar-day:hover {
+    border-color: #e2e8f0;
+    transform: translateY(-2px);
 }
 
-.kid-info {
-	display: flex;
-	align-items: center;
-	gap: 1rem;
+.calendar-day.current-month {
+    color: #525f7f;
 }
 
-.kid-name {
-	font-size: 1rem;
-	font-weight: 500;
-	color: #32325d;
+.calendar-day:not(.current-month) {
+    color: #c0ccda;
+    background-color: #fafbfe;
 }
 
-.kid-subscription {
-	font-size: 0.85rem;
-	font-weight: 600;
-	padding: 0.3em 0.7em;
-	border-radius: 0.5rem;
-	margin-left: 0.5rem;
+.calendar-day.today {
+    background-color: #eff1fe;
+    border-color: #5e72e4;
+    font-weight: 600;
 }
 
-.badge-success {
-	background: linear-gradient(87deg, #2dce89 0, #2dcecc 100%);
-	color: #fff;
-}
-.badge-info {
-	background: linear-gradient(87deg, #11cdef 0, #1171ef 100%);
-	color: #fff;
-}
-
-
-.seances-list {
-	display: flex;
-	gap: 0.7rem;
-	flex-wrap: wrap;
+.calendar-day.selected {
+    background-color: #5e72e4;
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(94, 114, 228, 0.3);
+    border-color: transparent;
 }
 
-.btn {
-	border: none;
-	outline: none;
-	font-size: 1.1rem;
-	padding: 0.3rem 0.7rem;
-	border-radius: 0.7rem;
-	cursor: pointer;
-	transition: background 0.2s, box-shadow 0.2s;
-	box-shadow: 0 2px 6px rgba(50,50,93,0.07);
-	display: flex;
-	align-items: center;
-	justify-content: center;
+.day-number {
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
 }
 
-.btn-xs {
-	font-size: 0.9rem;
-	padding: 0.2rem 0.4rem;
-	border-radius: 0.4rem;
-}
-.btn-success {
-	background: linear-gradient(87deg, #2dce89 0, #2dcecc 100%);
-	color: #fff;
-}
-.btn-danger {
-	background: linear-gradient(87deg, #f5365c 0, #f56036 100%);
-	color: #fff;
-}
-.btn.active {
-	box-shadow: 0 0 0 3px #5e72e433;
-	border: 2px solid #5e72e4;
-}
-.btn i {
-	font-size: 1.2rem;
+.day-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
 }
 
+.indicator-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
 
+.indicator-count {
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+/* Add to attendance.css - Compact calendar styles */
+
+/* Compact calendar */
+.calendar-section.compact {
+    margin-bottom: 1rem;
+}
+
+.calendar-section.compact .calendar-card {
+    padding: 1rem;
+    box-shadow: 0 2px 5px rgba(50, 50, 93, 0.08);
+}
+
+.calendar-section.compact .calendar-header {
+    margin-bottom: 0.75rem;
+}
+
+.calendar-section.compact .current-month {
+    font-size: 1rem;
+}
+
+.expand-btn {
+    background: none;
+    border: none;
+    color: #5e72e4;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.expand-btn:hover {
+    background-color: #f8f9fe;
+}
+
+.calendar-grid.compact .weekday {
+    font-size: 0.7rem;
+    padding: 0.25rem;
+    font-weight: 600;
+}
+
+.calendar-grid.compact .calendar-days {
+    gap: 2px;
+}
+
+.calendar-grid.compact .calendar-day {
+    aspect-ratio: 1;
+    padding: 0;
+    border-radius: 4px;
+    font-size: 0.7rem;
+}
+
+.calendar-grid.compact .day-number {
+    margin: 0;
+    font-size: 0.75rem;
+}
+
+.calendar-day.has-attendance {
+    position: relative;
+}
+
+.calendar-day.has-attendance::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+/* Ultra compact calendar */
+.calendar-section.ultra-compact {
+    margin-bottom: 0.75rem;
+}
+
+.calendar-section.ultra-compact .calendar-card {
+    padding: 0.5rem;
+    box-shadow: 0 1px 3px rgba(50, 50, 93, 0.08);
+    max-width: 260px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.calendar-section.ultra-compact .calendar-header {
+    margin-bottom: 0.25rem;
+    padding: 0.25rem 0;
+}
+
+.calendar-section.ultra-compact .month-navigator {
+    gap: 0.25rem;
+}
+
+.calendar-section.ultra-compact .nav-btn {
+    width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+}
+
+.calendar-section.ultra-compact .current-month {
+    font-size: 0.8rem;
+}
+
+.calendar-section.ultra-compact .expand-btn {
+    width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+}
+
+.calendar-grid.ultra-compact .weekday {
+    font-size: 0.6rem;
+    padding: 0.1rem;
+    font-weight: 600;
+}
+
+.calendar-grid.ultra-compact .weekday-header {
+    gap: 1px;
+    margin-bottom: 1px;
+}
+
+.calendar-grid.ultra-compact .calendar-days {
+    gap: 1px;
+}
+
+.calendar-grid.ultra-compact .calendar-day {
+    height: 24px;
+    width: 24px;
+    padding: 0;
+    border-radius: 2px;
+    font-size: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+}
+
+.calendar-grid.ultra-compact .calendar-day:hover {
+    transform: none;
+    background-color: #eff1fe;
+}
+
+.calendar-grid.ultra-compact .calendar-day.selected {
+    box-shadow: none;
+}
+
+.calendar-grid.ultra-compact .calendar-day.has-attendance::after {
+    width: 3px;
+    height: 3px;
+    bottom: 1px;
+}
+
+/* Search and Filters */
 .search-filter-row {
     display: flex;
+    justify-content: space-between;
     align-items: center;
     margin-bottom: 1.5rem;
     gap: 1rem;
@@ -258,11 +385,11 @@
     display: flex;
     align-items: center;
     background: white;
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
     padding: 0.5rem 1rem;
     flex: 1;
     min-width: 250px;
-    box-shadow: 0 2px 5px rgba(50, 50, 93, 0.1);
+    box-shadow: 0 2px 5px rgba(50, 50, 93, 0.08);
 }
 
 .search-icon {
@@ -279,70 +406,521 @@
     background: transparent;
 }
 
-@media (max-width: 900px) {
-	.card-list {
-		flex-direction: column;
-		align-items: center;
-		gap: 1.5rem;
-	}
-	.group-card {
-		min-width: 98vw;
-		max-width: 99vw;
-		padding: 1.2rem;
-	}
-	.kids-list {
-		flex-direction: column;
-		gap: 1.2rem;
-	}
+.date-display {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: white;
+    padding: 0.7rem 1.2rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 5px rgba(50, 50, 93, 0.08);
+    color: #5e72e4;
+    font-weight: 500;
 }
-/* ...existing code... */
 
-.group-card {
-    background: #fff;
-    border-radius: 1.5rem;
-    box-shadow: 0 7px 14px rgba(50,50,93,0.09), 0 3px 6px rgba(0,0,0,0.07);
-    padding: 2.2rem 2.2rem 2rem 2.2rem;
-    min-width: 900px;
-    max-width: 1200px;
-    width: 100%;
+.date-display i {
+    color: #5e72e4;
+}
+
+.today-btn {
+    background-color: #5e72e4;
+    color: white;
+    border: none;
+    padding: 0.3rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.today-btn:hover {
+    background-color: #4a5ebe;
+    transform: translateY(-1px);
+}
+
+.class-filter {
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+}
+
+.filter-label {
+    font-weight: 600;
+    color: #525f7f;
+    font-size: 0.9rem;
+}
+
+.filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.class-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: white;
+    border: none;
+    border-radius: 2rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    color: #525f7f;
+    box-shadow: 0 2px 5px rgba(50, 50, 93, 0.08);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.class-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(50, 50, 93, 0.15);
+    color: #5e72e4;
+}
+
+.class-pill.active {
+    background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
+    color: white;
+    box-shadow: 0 4px 10px rgba(94, 114, 228, 0.3);
+}
+
+.pill-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+/* Attendance Card and Members List */
+.attendance-section {
     margin-bottom: 2rem;
-    transition: box-shadow 0.3s;
+}
+
+.attendance-card {
+    background-color: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #32325d;
+    margin: 0 0 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.attendance-stats {
+    display: flex;
+    gap: 1rem;
+}
+
+.stat-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #525f7f;
+}
+
+.stat-badge i {
+    color: #5e72e4;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: #525f7f;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.legend-color.present {
+    background-color: #2dce89;
+}
+
+.legend-color.absent {
+    background-color: #f5365c;
+}
+
+.legend-color.disabled {
+    background: repeating-linear-gradient(
+        45deg,
+        #e9ecef,
+        #e9ecef 3px,
+        #d1d7e0 3px,
+        #d1d7e0 6px
+    );
+}
+
+.legend-color.renewal {
+    background-color: #fb6340;
+}
+
+.members-list {
+    padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
+    gap: 1rem;
 }
 
-.seances-list.long-seances-list {
+.empty-list {
+    text-align: center;
+    padding: 3rem;
+    color: #8898aa;
+}
+
+.empty-icon {
+    font-size: 3rem;
+    color: #c0ccda;
+    margin-bottom: 1rem;
+}
+
+.empty-list h3 {
+    font-size: 1.2rem;
+    color: #525f7f;
+    margin-bottom: 0.5rem;
+}
+
+.member-attendance-card {
     display: flex;
-    gap: 1.2rem;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    min-width: 400px;
+    flex-direction: column;
+    gap: 1rem;
+    background-color: #f8f9fe;
+    border-radius: 1rem;
+    padding: 1.25rem;
+    transition: all 0.2s;
 }
 
-.btn-empty {
-    background: #e9ecef;
-    border: 1px dashed #bfc8e2;
-    cursor: default;
-    box-shadow: none;
-    width: 32px;
-    height: 32px;
+.member-attendance-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(50, 50, 93, 0.1);
 }
 
-.seance-type-pills {
-    margin-left: 2rem;
+.member-info {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
 }
 
-@media (max-width: 1200px) {
-    .group-card {
-        min-width: 98vw;
-        max-width: 99vw;
-        padding: 1.2rem;
+.member-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5e72e4 0%, #825ee4 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+    position: relative;
+}
+
+.member-avatar.renewal::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #fb6340;
+    border: 2px solid white;
+}
+
+.member-details {
+    flex: 1;
+}
+
+.member-name {
+    font-weight: 600;
+    color: #32325d;
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+}
+
+.member-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.member-id {
+    font-size: 0.85rem;
+    color: #8898aa;
+}
+
+.member-program {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    background-color: rgba(94, 114, 228, 0.1);
+    color: #5e72e4;
+}
+
+/* Program badge colors */
+.program-natation { background-color: rgba(17, 205, 239, 0.1); color: #11cdef; }
+.program-courscollectifs { background-color: rgba(251, 99, 64, 0.1); color: #fb6340; }
+.program-crossflex { background-color: rgba(94, 114, 228, 0.1); color: #5e72e4; }
+.program-karate { background-color: rgba(17, 205, 239, 0.1); color: #11cdef; }
+.program-kickboxing { background-color: rgba(251, 99, 64, 0.1); color: #fb6340; }
+.program-gymnsatique { background-color: rgba(45, 206, 137, 0.1); color: #2dce89; }
+.program-musculation { background-color: rgba(94, 114, 228, 0.1); color: #5e72e4; }
+
+.subscription-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 150px;
+}
+
+.subscription-type {
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.5rem;
+    align-self: flex-start;
+}
+
+.subscription-full {
+    background-color: rgba(45, 206, 137, 0.1);
+    color: #2dce89;
+}
+
+.subscription-half {
+    background-color: rgba(17, 205, 239, 0.1);
+    color: #11cdef;
+}
+
+.progress-container {
+    width: 100%;
+    height: 6px;
+    background-color: #e9ecef;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);
+}
+
+.progress-text {
+    font-size: 0.75rem;
+    color: #8898aa;
+    font-weight: 500;
+    text-align: right;
+}
+
+.sessions-tracker {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0.75rem;
+}
+
+.session-item {
+    background-color: #fff;
+    border-radius: 0.75rem;
+    height: 40px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(50, 50, 93, 0.07);
+    transition: all 0.2s;
+}
+
+.session-item:hover:not(.disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 6px rgba(50, 50, 93, 0.1);
+}
+
+.session-number {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: inherit;
+}
+
+.session-status {
+    position: absolute;
+    bottom: -5px;
+    right: -5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+}
+
+.session-item.present {
+    background-color: #2dce89;
+    color: white;
+}
+
+.session-item.present .session-status {
+    background-color: white;
+    color: #2dce89;
+}
+
+.session-item.absent {
+    background-color: #f5365c;
+    color: white;
+}
+
+.session-item.absent .session-status {
+    background-color: white;
+    color: #f5365c;
+}
+
+.session-item.disabled {
+    background-color: #e9ecef;
+    color: #8898aa;
+    cursor: not-allowed;
+    opacity: 0.7;
+    background-image: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.05) 3px,
+        rgba(0,0,0,0.05) 6px
+    );
+}
+
+.session-item.renewal-session {
+    border: 2px solid #fb6340;
+}
+
+.session-item.renewal-session::before {
+    content: 'R';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #fb6340;
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Responsive styles */
+@media (max-width: 992px) {
+    .card-header {
+        flex-direction: column;
+        gap: 1rem;
     }
-    .seances-list.long-seances-list {
-        min-width: 200px;
-        gap: 0.7rem;
+    
+    .legend {
+        justify-content: flex-start;
+    }
+    
+    .search-filter-row {
+        flex-direction: column;
+    }
+    
+    .date-display {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .member-info {
+        flex-wrap: wrap;
+    }
+    
+    .subscription-info {
+        width: 100%;
+        margin-top: 1rem;
+        flex-direction: row;
+        align-items: center;
+    }
+    
+    .progress-container {
+        flex: 1;
     }
 }
 
-/* ...existing code... */
+@media (max-width: 768px) {
+    .sessions-tracker {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+    }
+    
+    .session-item {
+        height: 36px;
+    }
+    
+    .weekday {
+        font-size: 0.75rem;
+    }
+    
+    .calendar-day {
+        padding: 0.25rem;
+    }
+    
+    .day-number {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .sessions-tracker {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .legend {
+        gap: 0.5rem;
+    }
+    
+    .legend-item {
+        font-size: 0.75rem;
+    }
+    
+    .member-attendance-card {
+        padding: 1rem;
+    }
+    
+    .member-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 0.9rem;
+    }
+    
+    .member-name {
+        font-size: 1rem;
+    }
+}
