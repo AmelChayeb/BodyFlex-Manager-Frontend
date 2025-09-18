@@ -11,6 +11,10 @@ export class UserService {
  private baseUrl = '/api/users';
 
   constructor(private http: HttpClient) {}
+  
+  login(credentials: User): Observable<User> {
+    return this.http.post<User>(`${this.baseUrl}/login`, credentials);
+  }
 
   getAllUsers(): Observable<User[]> {
     return this.http.get<User[]>(`${this.baseUrl}/all`);
