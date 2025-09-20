@@ -45,13 +45,24 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem;
-  height: 80px;
+  height: 90px; /* Increased from 80px if needed */
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .logo-container {
   display: flex;
   align-items: center;
+  justify-content: center;
+  height: 60px; /* Increased from 40px */
+  overflow: hidden;
+  max-width: 220px; /* Increased from 180px */
+  margin-right: 10px; /* Added to give more space */
+}
+
+.logo {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 .logo-img {
