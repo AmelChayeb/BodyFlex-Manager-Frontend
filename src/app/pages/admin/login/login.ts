@@ -1,32 +1,28 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
-import { User } from '../../../models/User';
-import { Role } from '../../../models/Role';
+import { HttpErrorResponse } from '@angular/common/http';
+
 import { UserService } from '../../../services/user/user';
 
 @Component({
   selector: 'app-login',
+  templateUrl: './login.html',
+  styleUrls: ['./login.css'],
   standalone: true,
   imports: [
     CommonModule,
-    ReactiveFormsModule,
-    RouterModule,
-    HttpClientModule
-  ],
-  templateUrl: './login.html',
-  styleUrl: './login.css'
+    ReactiveFormsModule
+  ]
 })
-
-export class Login implements OnInit {
+export class LoginComponent implements OnInit {
   loginForm!: FormGroup;
   loading = false;
   submitted = false;
   error = '';
   showPassword = false;
-  isAdmin = false;
+  loginSuccess = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -34,60 +30,76 @@ export class Login implements OnInit {
     private userService: UserService
   ) {}
 
-  ngOnInit() {
-    // Initialize login form
+  ngOnInit(): void {
+    // Initialize the login form
     this.loginForm = this.formBuilder.group({
       username: ['', Validators.required],
       password: ['', Validators.required]
     });
+
+    // Clear any stored user data on login page visit (optional)
+    localStorage.removeItem('currentUser');
   }
 
-  // Convenience getter for form fields
+  // Convenience getter for easy access to form fields
   get f() { return this.loginForm.controls; }
 
-  togglePasswordVisibility() {
+  togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
   }
 
-  onSubmit() {
+  onSubmit(): void {
     this.submitted = true;
+    this.error = '';
+    this.loginSuccess = false;
 
-    // Stop if form is invalid
+    // Stop here if form is invalid
     if (this.loginForm.invalid) {
       return;
     }
 
     this.loading = true;
-    
-    const loginData: User = {
-      username: this.f['username'].value,
-      password: this.f['password'].value,
-      role: Role.STAFF 
-    };
 
-    this.userService.login(loginData)
+    const username = this.f['username'].value;
+    const password = this.f['password'].value;
+
+    this.userService.login(username, password)
       .subscribe({
-        next: (response) => {
+        next: (user) => {
+          // Show success notification
+          this.loginSuccess = true;
+          
           // Store user details in localStorage
-          localStorage.setItem('currentUser', JSON.stringify(response));
+          localStorage.setItem('currentUser', JSON.stringify(user));
           
-          // Check user role and redirect accordingly
-          const userRole = response.role;
-          
-          if (userRole === Role.ADMIN) {
-            this.router.navigate(['/admin/dashboard']);
-          } else if (userRole === Role.OWNER) {
-            this.router.navigate(['/gym-owner/dashboard']);
-          } else if (userRole === Role.STAFF) {
-            this.router.navigate(['/staff/dashboard']);
-          } else {
-            this.error = 'Unauthorized role';
-            this.loading = false;
-          }
+          // Delay redirect slightly to show success message
+          setTimeout(() => {
+            // Navigate to dashboard
+            this.router.navigate(['/dashboard']);
+          }, 1000);
         },
-        error: (error) => {
-          this.error = error.error?.message || 'Invalid username or password';
+        error: (error: HttpErrorResponse) => {
+          console.error('Login error:', error);
+          
+          if (error.status === 401) {
+            this.error = 'Invalid username or password. Please check your credentials and try again.';
+          } else if (error.error && typeof error.error === 'string') {
+            this.error = error.error;
+          } else if (error.error?.message) {
+            this.error = error.error.message;
+          } else {
+            this.error = 'Login failed. Please try again later.';
+          }
+          
+          this.loading = false;
+        },
+        complete: () => {
           this.loading = false;
         }
       });
-  }}
+  }
+
+  forgotPassword(): void {
+    this.router.navigate(['/forgot-password']);
+  }
+}

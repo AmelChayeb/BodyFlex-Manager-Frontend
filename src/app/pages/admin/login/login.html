@@ -1,11 +1,11 @@
 <div class="login-container">
   <div class="login-card">
     <div class="logo-container">
-      <img src="assets/bodyflex-logo.png" alt="BodyFlex Gym" class="logo">
+      <img src="assets/images/bodyflex-logo.png" alt="App Logo" class="logo">
     </div>
     
-    <h2>Welcome to BodyFlex!</h2>
-    <p class="subtitle">Sign in to continue your fitness journey</p>
+    <h2>Welcome Back!</h2>
+    <p class="subtitle">Sign in to your account</p>
     
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <div class="form-group">
@@ -54,14 +54,18 @@
           <span *ngIf="loading" class="spinner"></span>
           <span *ngIf="!loading">
             <span class="login-text">Login</span>
-            <span class="login-icon">💪</span>
+            <span class="login-icon">➡️</span>
           </span>
         </button>
       </div>
     </form>
     
-    <p class="contact-admin" *ngIf="!isAdmin">
-      <span class="help-icon">💡</span> Need an account? Please contact your administrator.
+    <p class="forgot-password">
+      <a href="javascript:void(0)" (click)="forgotPassword()">Forgot password?</a>
     </p>
+    
+    <div class="register-link">
+      <p>Don't have an account? <a routerLink="/register">Sign up</a></p>
+    </div>
   </div>
 </div>

@@ -7,10 +7,10 @@ import { Dashboard } from './pages/front/dashboard/dashboard';
 import { Members } from './pages/front/members/members';
 import { Susbscriptions } from './pages/front/susbscriptions/susbscriptions';
 import { SubscriptionOfferList } from './pages/front/offers/subscription-offer-list/subscription-offer-list';
-import { Login } from './pages/admin/login/login';
+import { LoginComponent } from './pages/admin/login/login';
 
 export const routes: Routes = [
-  { path: 'login', component: Login },
+  { path: 'login', component: LoginComponent },
   {
     path: '',
     component: FrontLayout,
