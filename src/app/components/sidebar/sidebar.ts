@@ -8,9 +8,7 @@ import { NgbCollapseModule, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap
   standalone: true,
   imports: [
     RouterModule, 
-    CommonModule, 
-    NgbCollapseModule,
-    NgbDropdownModule 
+    CommonModule
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css'
@@ -39,8 +37,5 @@ export class Sidebar implements OnInit {
       });
     }, 100);
   }
-   toggleCollapse() {
-    this.isCollapsed = !this.isCollapsed;
-    this.collapsedChange.emit(this.isCollapsed);
-  }
+  
 }

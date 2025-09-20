@@ -1,17 +1,16 @@
-<div class="sidebar-container" [class.collapsed]="isCollapsed">
+<div class="sidebar-container">
 
   <div class="sidebar-header">
     <div class="logo-container">
       <img src="/assets/images/bodyflex-logo.png" alt="BodyFlex Logo" class="logo">
     </div>
-    
   </div>
 
   <div class="user-profile">
     <div class="avatar">
       <img src="assets/images/placeholder-user.jpg" alt="Admin">
     </div>
-    <div class="user-info" *ngIf="!isCollapsed">
+    <div class="user-info">
       <h6 class="user-name">Admin User</h6>
       <span class="user-role">Gym Manager</span>
     </div>
@@ -27,8 +26,7 @@
         <div class="icon-container">
           <span class="emoji-icon">{{item.emoji}}</span>
         </div>
-        <span class="nav-text" *ngIf="!isCollapsed">{{item.title}}</span>
-        <span class="tooltip" *ngIf="isCollapsed">{{item.title}}</span>
+        <span class="nav-text">{{item.title}}</span>
       </a>
     </li>
   </ul>
@@ -43,8 +41,7 @@
         <div class="icon-container">
           <span class="emoji-icon">⚙️</span>
         </div>
-        <span class="nav-text" *ngIf="!isCollapsed">Settings</span>
-        <span class="tooltip" *ngIf="isCollapsed">Settings</span>
+        <span class="nav-text">Settings</span>
       </a>
     </li>
     <li class="nav-item" [style.--delay]="(menuItems.length + 1) * 0.1 + 's'">
@@ -52,8 +49,7 @@
         <div class="icon-container">
           <span class="emoji-icon">🚪</span>
         </div>
-        <span class="nav-text" *ngIf="!isCollapsed">Logout</span>
-        <span class="tooltip" *ngIf="isCollapsed">Logout</span>
+        <span class="nav-text">Logout</span>
       </a>
     </li>
   </ul>
