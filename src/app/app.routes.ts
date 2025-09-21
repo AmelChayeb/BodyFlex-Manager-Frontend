@@ -8,9 +8,11 @@ import { Members } from './pages/front/members/members';
 import { Susbscriptions } from './pages/front/susbscriptions/susbscriptions';
 import { SubscriptionOfferList } from './pages/front/offers/subscription-offer-list/subscription-offer-list';
 import { LoginComponent } from './pages/admin/login/login';
+import { Signup } from './pages/admin/signup/signup';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
+   { path: 'signup', component: Signup },
   {
     path: '',
     component: FrontLayout,
@@ -25,5 +27,5 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
-  { path: '**', redirectTo: 'login' } // Redirect any unknown routes to login
+  { path: '**', redirectTo: 'login' } 
 ];
