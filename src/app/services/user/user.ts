@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { User } from '../../models/User';
 
 @Injectable({
@@ -12,14 +12,32 @@ export class UserService {
 
   constructor(private http: HttpClient) {}
   
-  // Signup
   signup(user: User): Observable<User> {
-    return this.http.post<User>(`${this.baseUrl}/signup`, user);
-  }
+  return this.http.post<User>(`${this.baseUrl}/signup`, user);
+}
 
-  // Login
-  login(username: string, password: string): Observable<User> {
-    return this.http.post<User>(`${this.baseUrl}/login`, { username, password });
+
+   login(username: string, password: string) {
+    // Set responseType to text to avoid JSON parsing
+    const options = { 
+      responseType: 'text' as 'json',
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json'
+      })
+    };
+    
+    return this.http.post(`${this.baseUrl}/login`, { username, password }, options)
+      .pipe(
+        map(response => {
+          // Create a user object with the response text
+          const user = { 
+            username: username, 
+            message: response,
+            authenticated: true
+          };
+          return user;
+        })
+      );
   }
 
   getAllUsers(): Observable<User[]> {

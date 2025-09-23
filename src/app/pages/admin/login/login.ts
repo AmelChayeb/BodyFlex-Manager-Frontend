@@ -37,8 +37,12 @@ export class LoginComponent implements OnInit {
       password: ['', Validators.required]
     });
 
-    // Clear any stored user data on login page visit (optional)
-    localStorage.removeItem('currentUser');
+    // Check if user is already logged in
+    const currentUser = localStorage.getItem('currentUser');
+    if (currentUser) {
+      // User is already logged in, redirect to dashboard
+      this.router.navigate(['/dashboard']);
+    }
   }
 
   // Convenience getter for easy access to form fields
@@ -66,17 +70,14 @@ export class LoginComponent implements OnInit {
     this.userService.login(username, password)
       .subscribe({
         next: (user) => {
-          // Show success notification
-          this.loginSuccess = true;
-          
           // Store user details in localStorage
           localStorage.setItem('currentUser', JSON.stringify(user));
           
-          // Delay redirect slightly to show success message
-          setTimeout(() => {
-            // Navigate to dashboard
-            this.router.navigate(['/dashboard']);
-          }, 1000);
+          // Show success notification
+          this.loginSuccess = true;
+          
+          // Navigate to dashboard immediately
+          this.router.navigate(['/dashboard']);
         },
         error: (error: HttpErrorResponse) => {
           console.error('Login error:', error);
@@ -97,6 +98,13 @@ export class LoginComponent implements OnInit {
           this.loading = false;
         }
       });
+  }
+
+  // Added for convenience - allow form submission with Enter key
+  handleKeyDown(event: KeyboardEvent): void {
+    if (event.key === 'Enter') {
+      this.onSubmit();
+    }
   }
 
   forgotPassword(): void {

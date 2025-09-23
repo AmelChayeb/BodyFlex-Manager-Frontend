@@ -221,3 +221,7 @@
   width: 24px;
   margin-right: 8px;
 }
+/* Add this to your existing CSS */
+.logout-link {
+  cursor: pointer;
+}

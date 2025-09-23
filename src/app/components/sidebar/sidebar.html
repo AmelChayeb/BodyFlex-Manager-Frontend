@@ -11,8 +11,8 @@
       <img src="assets/images/placeholder-user.jpg" alt="Admin">
     </div>
     <div class="user-info">
-      <h6 class="user-name">Admin User</h6>
-      <span class="user-role">Gym Manager</span>
+      <h6 class="user-name">{{ userName }}</h6>
+      <span class="user-role">{{ userRole }}</span>
     </div>
   </div>
 
@@ -37,7 +37,7 @@
 
   <ul class="sidebar-nav">
     <li class="nav-item" [style.--delay]="menuItems.length * 0.1 + 's'">
-      <a href="#" class="nav-link">
+      <a routerLink="/settings" class="nav-link">
         <div class="icon-container">
           <span class="emoji-icon">⚙️</span>
         </div>
@@ -45,7 +45,7 @@
       </a>
     </li>
     <li class="nav-item" [style.--delay]="(menuItems.length + 1) * 0.1 + 's'">
-      <a href="#" class="nav-link">
+      <a (click)="logout()" class="nav-link logout-link">
         <div class="icon-container">
           <span class="emoji-icon">🚪</span>
         </div>

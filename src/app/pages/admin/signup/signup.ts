@@ -81,60 +81,50 @@ export class Signup implements OnInit {
   }
 
   onSubmit(): void {
-    this.submitted = true;
-    this.error = '';
-    this.signupSuccess = false;
+  this.submitted = true;
+  this.error = '';
+  this.signupSuccess = false;
 
-    // Stop here if form is invalid
-    if (this.signupForm.invalid) {
-      return;
-    }
-
-    this.loading = true;
-
-    // Create the user object from form values
-    const user: User = {
-      username: this.f['username'].value,
-      password: this.f['password'].value,
-      role: this.f['role'].value,
-      email: ''
-    };
-
-    // Add optional fields if they have values
-    if (this.f['email'].value) {
-      user.email = this.f['email'].value;
-    }
-    
-    if (this.f['fullName'].value) {
-      user.username = this.f['fullName'].value;
-    }
-
-    this.userService.signup(user)
-      .subscribe({
-        next: (response) => {
-          // Show success notification
-          this.signupSuccess = true;
-          this.loading = false;
-          
-          // Redirect to login page after 2 seconds
-          setTimeout(() => {
-            this.router.navigate(['/login']);
-          }, 2000);
-        },
-        error: (error: HttpErrorResponse) => {
-          console.error('Signup error:', error);
-          
-          // Extract message from error response or use default message
-          if (error.status === 409) {
-            this.error = 'Username already exists. Please choose another one.';
-          } else if (error.error?.message) {
-            this.error = error.error.message;
-          } else {
-            this.error = 'Registration failed. Please try again later.';
-          }
-          
-          this.loading = false;
-        }
-      });
+  if (this.signupForm.invalid) {
+    return;
   }
+
+  this.loading = true;
+
+  // Build User object that matches backend
+  const newUser: User = {
+    username: this.f['username'].value,
+    email: this.f['email'].value,
+    password: this.f['password'].value,
+    role: this.f['role'].value
+  };
+
+  this.userService.signup(newUser).subscribe({
+    next: () => {
+      this.signupSuccess = true;
+      this.loading = false;
+
+      // Redirect after success
+      setTimeout(() => {
+        this.router.navigate(['/login']);
+      }, 2000);
+    },
+    error: (error: HttpErrorResponse) => {
+      console.error('Signup error:', error);
+
+      if (error.status === 409) {
+        this.error = 'Username or email already exists. Please choose another one.';
+      } else if (error.error && typeof error.error === 'string') {
+        this.error = error.error;
+      } else if (error.error?.message) {
+        this.error = error.error.message;
+      } else {
+        this.error = 'Registration failed. Please try again later.';
+      }
+
+      this.loading = false;
+    }
+  });
+}
+
 }
