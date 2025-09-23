@@ -12,7 +12,7 @@ private baseUrl = '/api/staff';
   constructor(private http: HttpClient) {}
 
   getAllStaff(): Observable<Staff[]> {
-    return this.http.get<Staff[]>(`${this.baseUrl}/all`);
+    return this.http.get<Staff[]>(`${this.baseUrl}/all-staff`);
   }
 
   getStaffById(id: number): Observable<Staff> {
@@ -20,7 +20,7 @@ private baseUrl = '/api/staff';
   }
 
   addStaff(staff: Staff): Observable<Staff> {
-    return this.http.post<Staff>(`${this.baseUrl}/add`, staff);
+    return this.http.post<Staff>(`${this.baseUrl}/add-staff`, staff);
   }
 
   updateStaff(staff: Staff): Observable<Staff> {
@@ -28,6 +28,6 @@ private baseUrl = '/api/staff';
   }
 
   deleteStaff(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/delete/${id}`);
+    return this.http.delete<void>(`${this.baseUrl}/delete-staff/${id}`);
   }
 }

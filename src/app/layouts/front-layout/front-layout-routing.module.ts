@@ -5,7 +5,7 @@ import { Dashboard } from '../../pages/front/dashboard/dashboard';
 import { Members } from '../../pages/front/members/members';
 import { Attendance } from '../../pages/front/attendance/attendance';
 import { Users } from '../../pages/front/users/users';
-import { Staff } from '../../pages/front/staff/staff';
+import { StaffComponenet } from '../../pages/front/staff/staff';
 import { Susbscriptions } from '../../pages/front/susbscriptions/susbscriptions';
 import { SubscriptionOfferList } from '../../pages/front/offers/subscription-offer-list/subscription-offer-list';
 
@@ -20,7 +20,7 @@ export const routes: Routes = [
       { path: 'subscriptions', component: Susbscriptions },
       { path: 'attendance', component: Attendance },
       { path: 'offers', component: SubscriptionOfferList },
-      { path: 'staff', component: Staff },
+      { path: 'staff', component: StaffComponenet },
       { path: 'users', component: Users }
     ]
   }

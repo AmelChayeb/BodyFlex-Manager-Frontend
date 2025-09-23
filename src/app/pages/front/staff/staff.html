@@ -1,1 +1,246 @@
-<p>staff works!</p>
+<div class="staff-container">
+  <!-- Add Font Awesome library -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <!-- Page Header -->
+  <div class="header bg-gradient-primary">
+    <div class="container-fluid">
+      <div class="header-body">
+        <h1 class="dashboard-title">Our Fitness Team</h1>
+        <p class="dashboard-subtitle">Meet the experts who will guide you through your fitness journey</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="container-fluid content-container">
+    <!-- Search and Filter Row -->
+    <div class="search-filter-row">
+      <div class="search-box">
+        <i class="search-icon fas fa-search"></i>
+        <input 
+          type="text" 
+          placeholder="Find team members..." 
+          [(ngModel)]="searchTerm"
+          (input)="filterStaff()"
+          class="search-input">
+      </div>
+      <div class="add-staff">
+        <button class="btn-cute-add" (click)="openAddStaffModal()">
+          <i class="fas fa-plus"></i> Add Team Member
+        </button>
+      </div>
+    </div>
+    
+    <!-- Position Filter Pills -->
+    <div class="category-filter">
+      <div class="filter-label">Filter by position:</div>
+      <div class="filter-pills">
+        <button class="category-pill active">
+          <span class="pill-icon">👥</span> All
+        </button>
+        <button class="category-pill">
+          <span class="pill-icon">💪</span> Trainer
+        </button>
+        <button class="category-pill">
+          <span class="pill-icon">👨‍💼</span> Manager
+        </button>
+        <button class="category-pill">
+          <span class="pill-icon">🧘</span> Coach
+        </button>
+        <button class="category-pill">
+          <span class="pill-icon">🏊</span> Lifeguard
+        </button>
+      </div>
+    </div>
+    
+    <!-- Loading state -->
+    <div class="loading-overlay" *ngIf="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">Building your team...</div>
+    </div>
+    
+    <!-- Error state -->
+    <div class="error-state" *ngIf="error">
+      <div class="error-icon">⚠️</div>
+      <h3>Oops! Something went wrong</h3>
+      <p>{{ error }}</p>
+      <button (click)="loadStaff()" class="retry-button">Try Again</button>
+    </div>
+    
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="!loading && !error && filteredStaff.length === 0">
+      <div class="empty-icon">👥</div>
+      <h3>Your Dream Team Awaits</h3>
+      <p>Start building your fitness crew by adding your first team member</p>
+      <button (click)="openAddStaffModal()" class="btn-cute-add">
+        <i class="fas fa-plus"></i> Add Your First Team Member
+      </button>
+    </div>
+    
+    <!-- Staff Grid -->
+    <div class="staff-grid" *ngIf="!loading && !error && filteredStaff.length > 0">
+      <div class="staff-card" *ngFor="let staff of filteredStaff; let i = index" [style.animation-delay]="i * 0.1 + 's'">
+        <div class="staff-role-badge" [ngClass]="getPositionClass(staff.position)">
+          <span class="role-icon">{{ getPositionIcon(staff.position) }}</span>
+        </div>
+        
+        <div class="staff-avatar">
+          <div class="avatar-circle" [ngClass]="getPositionClass(staff.position)">
+            {{ getInitials(staff.firstName, staff.lastName) }}
+          </div>
+        </div>
+        
+        <div class="staff-info">
+          <h3 class="staff-name">{{ staff.firstName }} {{ staff.lastName }}</h3>
+          <p class="staff-position">{{ staff.position }}</p>
+          
+          <div class="staff-details">
+            <div class="detail-item" *ngIf="staff.phoneNumber">
+              <i class="fas fa-phone-alt detail-icon"></i>
+              <span>{{ staff.phoneNumber }}</span>
+            </div>
+            <div class="detail-item" *ngIf="staff.salary">
+              <i class="fas fa-money-bill-wave detail-icon"></i>
+              <span>{{ staff.salary | currency }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="staff-actions">
+          <button class="action-btn edit-btn" title="Edit Staff Member" (click)="openEditStaffModal(staff)">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="action-btn delete-btn" title="Remove Staff Member" (click)="confirmDelete(staff)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Add/Edit Staff Modal -->
+  <div class="blur-backdrop" *ngIf="showModal" (click)="closeModal()"></div>
+  <div class="add-staff-card animated-card" *ngIf="showModal">
+    <form [formGroup]="staffForm" (ngSubmit)="saveStaff()" (click)="$event.stopPropagation()">
+      <div class="form-header">
+        <h4>
+          <span *ngIf="isEditMode">
+            <i class="fas fa-edit header-icon"></i> Edit Team Member
+          </span>
+          <span *ngIf="!isEditMode">
+            <i class="fas fa-plus header-icon"></i> Add New Team Member
+          </span>
+        </h4>
+        <button type="button" class="close-btn" (click)="closeModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="form-preview">
+        <div class="preview-avatar">
+          <div class="avatar-circle preview" [ngClass]="getPositionClass(staffForm.get('position')?.value)">
+            {{ getInitials(staffForm.get('firstName')?.value || '?', staffForm.get('lastName')?.value || '?') }}
+          </div>
+          <div class="preview-position">{{ staffForm.get('position')?.value || 'Position' }}</div>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" formControlName="firstName" placeholder="Enter first name" class="form-control">
+          <div *ngIf="staffForm.get('firstName')?.invalid && (staffForm.get('firstName')?.dirty || staffForm.get('firstName')?.touched)" class="error-message">
+            <span *ngIf="staffForm.get('firstName')?.errors?.['required']">First name is required</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" formControlName="lastName" placeholder="Enter last name" class="form-control">
+          <div *ngIf="staffForm.get('lastName')?.invalid && (staffForm.get('lastName')?.dirty || staffForm.get('lastName')?.touched)" class="error-message">
+            <span *ngIf="staffForm.get('lastName')?.errors?.['required']">Last name is required</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Position</label>
+          <select formControlName="position" class="form-control">
+            <option value="">Select position</option>
+            <option value="Trainer">Personal Trainer</option>
+            <option value="Coach">Group Fitness Coach</option>
+            <option value="Manager">Gym Manager</option>
+            <option value="Receptionist">Front Desk</option>
+            <option value="Cleaning Staff">Maintenance</option>
+            <option value="Dietitian">Nutrition Expert</option>
+            <option value="Lifeguard">Lifeguard</option>
+            <option value="Yoga Instructor">Yoga Instructor</option>
+          </select>
+          <div *ngIf="staffForm.get('position')?.invalid && (staffForm.get('position')?.dirty || staffForm.get('position')?.touched)" class="error-message">
+            <span *ngIf="staffForm.get('position')?.errors?.['required']">Position is required</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label>Phone Number</label>
+          <div class="input-with-icon">
+            <i class="fas fa-phone-alt input-icon"></i>
+            <input type="tel" formControlName="phoneNumber" placeholder="Enter phone number" class="form-control with-icon">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Salary</label>
+          <div class="input-with-icon">
+            <i class="fas fa-dollar-sign input-icon"></i>
+            <input type="number" formControlName="salary" placeholder="Enter salary" class="form-control with-icon">
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn btn-neutral" (click)="closeModal()">
+          <i class="fas fa-times"></i> Cancel
+        </button>
+        <button type="submit" [disabled]="staffForm.invalid || saving" class="btn btn-cute-save">
+          <span *ngIf="!saving">
+            <i class="fas fa-check"></i> {{ isEditMode ? 'Save Changes' : 'Add Member' }}
+          </span>
+          <span *ngIf="saving">
+            <i class="fas fa-spinner fa-spin"></i> Saving...
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+  
+  <!-- Delete Confirmation Modal -->
+  <div class="blur-backdrop" *ngIf="showDeleteConfirmation" (click)="cancelDelete()"></div>
+  <div class="confirm-card animated-card" *ngIf="showDeleteConfirmation">
+    <div class="confirm-icon">🚫</div>
+    <h3>Remove Team Member?</h3>
+    <p>Are you sure you want to remove <strong>{{ staffToDelete?.firstName }} {{ staffToDelete?.lastName }}</strong> from your team?</p>
+    <p class="warning-text">This action cannot be undone.</p>
+    
+    <div class="confirm-actions">
+      <button class="btn btn-neutral" (click)="cancelDelete()">
+        <i class="fas fa-undo"></i> Keep Member
+      </button>
+      <button class="confirm-button" [disabled]="deleting" (click)="deleteStaff()">
+        <span *ngIf="!deleting">
+          <i class="fas fa-trash"></i> Remove Member
+        </span>
+        <span *ngIf="deleting">
+          <i class="fas fa-spinner fa-spin"></i> Removing...
+        </span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Notification -->
+  <div class="notification-cute" *ngIf="showNotification">
+    <i class="fas fa-info-circle"></i>
+    {{ notificationMessage }}
+  </div>
+</div>

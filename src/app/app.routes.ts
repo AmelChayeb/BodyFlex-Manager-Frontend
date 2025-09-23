@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { FrontLayout } from './layouts/front-layout/front-layout';
 import { Attendance } from './pages/front/attendance/attendance';
-import { Staff } from './pages/front/staff/staff';
+import { StaffComponenet } from './pages/front/staff/staff';
 import { Users } from './pages/front/users/users';
 import { Dashboard } from './pages/front/dashboard/dashboard';
 import { Members } from './pages/front/members/members';
@@ -22,7 +22,7 @@ export const routes: Routes = [
       { path: 'subscriptions', component: Susbscriptions },
       { path: 'attendance', component: Attendance },
       { path: 'offers', component: SubscriptionOfferList },
-      { path: 'staff', component: Staff },
+      { path: 'staff', component: StaffComponenet },
       { path: 'users', component: Users },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]

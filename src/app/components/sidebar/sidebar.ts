@@ -18,7 +18,7 @@ export class SidebarComponent implements OnInit {
     { title: 'Members', path: '/members', emoji: '👥' },
     { title: 'Subscriptions', path: '/subscriptions', emoji: '💳' },
     { title: 'Attendance', path: '/attendance', emoji: '📆' },
-    { title: 'Offers', path: '/offers', emoji: '🏷️' },
+    { title: 'Offers', path: '/offers', emoji: '🎁' },
     { title: 'Staff', path: '/staff', emoji: '👨‍💼' },
     { title: 'Reports', path: '/reports', emoji: '📈' },
     { title: 'Users', path: '/users', emoji: '👤' }
