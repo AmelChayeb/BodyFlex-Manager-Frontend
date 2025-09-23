@@ -17,10 +17,11 @@ export class SidebarComponent implements OnInit {
     { title: 'Dashboard', path: '/dashboard', emoji: '📊' },
     { title: 'Members', path: '/members', emoji: '👥' },
     { title: 'Subscriptions', path: '/subscriptions', emoji: '💳' },
-    { title: 'Classes', path: '/classes', emoji: '🏋️' },
-    { title: 'Schedule', path: '/schedule', emoji: '📆' },
+    { title: 'Attendance', path: '/attendance', emoji: '📆' },
+    { title: 'Offers', path: '/offers', emoji: '🏷️' },
     { title: 'Staff', path: '/staff', emoji: '👨‍💼' },
-    { title: 'Reports', path: '/reports', emoji: '📈' }
+    { title: 'Reports', path: '/reports', emoji: '📈' },
+    { title: 'Users', path: '/users', emoji: '👤' }
   ];
 
   userName: string = 'Admin User';
