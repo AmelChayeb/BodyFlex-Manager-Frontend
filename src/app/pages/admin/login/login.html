@@ -1,0 +1,71 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="logo-container">
+      <img src="assets/images/bodyflex-logo.png" alt="App Logo" class="logo">
+    </div>
+    
+    <h2>Welcome Back!</h2>
+    <p class="subtitle">Sign in to your account</p>
+    
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username">
+          <span class="label-icon">👤</span> Username
+        </label>
+        <input 
+          type="text" 
+          id="username" 
+          formControlName="username" 
+          placeholder="Enter your username"
+          [ngClass]="{'invalid': submitted && f['username'].errors}"
+        >
+        <div *ngIf="submitted && f['username'].errors" class="error-message">
+          <span *ngIf="f['username'].errors['required']">Username is required</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">
+          <span class="label-icon">🔒</span> Password
+        </label>
+        <div class="password-input">
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            id="password" 
+            formControlName="password" 
+            placeholder="Enter your password"
+            [ngClass]="{'invalid': submitted && f['password'].errors}"
+          >
+          <button type="button" class="toggle-password" (click)="togglePasswordVisibility()">
+            <i class="emoji-icon">{{showPassword ? '👁️‍🗨️' : '👁️'}}</i>
+          </button>
+        </div>
+        <div *ngIf="submitted && f['password'].errors" class="error-message">
+          <span *ngIf="f['password'].errors['required']">Password is required</span>
+        </div>
+      </div>
+      
+      <div *ngIf="error" class="alert alert-danger">
+        <span class="alert-icon">⚠️</span> {{error}}
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" [disabled]="loading" class="btn-login">
+          <span *ngIf="loading" class="spinner"></span>
+          <span *ngIf="!loading">
+            <span class="login-text">Login</span>
+            <span class="login-icon">➡️</span>
+          </span>
+        </button>
+      </div>
+    </form>
+    
+    <p class="forgot-password">
+      <a href="javascript:void(0)" (click)="forgotPassword()">Forgot password?</a>
+    </p>
+    
+    <div class="register-link">
+      <p>Don't have an account? <a routerLink="/register">Sign up</a></p>
+    </div>
+  </div>
+</div>

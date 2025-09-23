@@ -1,22 +1,18 @@
-<div class="sidebar-container" [class.collapsed]="isCollapsed">
+<div class="sidebar-container">
 
   <div class="sidebar-header">
     <div class="logo-container">
-      <img src="assets/img/brand/bodyflexgym-logo.png" alt="Logo" class="logo-img">
-      <span class="logo-text">Body<span class="highlight">Flex Gym</span></span>
+      <img src="/assets/images/bodyflex-logo.png" alt="BodyFlex Logo" class="logo">
     </div>
-    <button class="toggle-btn" (click)="isCollapsed = !isCollapsed">
-      <i class="fas fa-angle-left"></i>
-    </button>
   </div>
 
   <div class="user-profile">
     <div class="avatar">
-      <img src="assets/img/placeholder-user.png" alt="Admin">
+      <img src="assets/images/placeholder-user.jpg" alt="Admin">
     </div>
-    <div class="user-info" *ngIf="!isCollapsed">
-      <h6 class="user-name">Admin User</h6>
-      <span class="user-role">Gym Manager</span>
+    <div class="user-info">
+      <h6 class="user-name">{{ userName }}</h6>
+      <span class="user-role">{{ userRole }}</span>
     </div>
   </div>
 
@@ -30,8 +26,7 @@
         <div class="icon-container">
           <span class="emoji-icon">{{item.emoji}}</span>
         </div>
-        <span class="nav-text" *ngIf="!isCollapsed">{{item.title}}</span>
-        <span class="tooltip" *ngIf="isCollapsed">{{item.title}}</span>
+        <span class="nav-text">{{item.title}}</span>
       </a>
     </li>
   </ul>
@@ -42,21 +37,19 @@
 
   <ul class="sidebar-nav">
     <li class="nav-item" [style.--delay]="menuItems.length * 0.1 + 's'">
-      <a href="#" class="nav-link">
+      <a routerLink="/settings" class="nav-link">
         <div class="icon-container">
           <span class="emoji-icon">⚙️</span>
         </div>
-        <span class="nav-text" *ngIf="!isCollapsed">Settings</span>
-        <span class="tooltip" *ngIf="isCollapsed">Settings</span>
+        <span class="nav-text">Settings</span>
       </a>
     </li>
     <li class="nav-item" [style.--delay]="(menuItems.length + 1) * 0.1 + 's'">
-      <a href="#" class="nav-link">
+      <a (click)="logout()" class="nav-link logout-link">
         <div class="icon-container">
           <span class="emoji-icon">🚪</span>
         </div>
-        <span class="nav-text" *ngIf="!isCollapsed">Logout</span>
-        <span class="tooltip" *ngIf="isCollapsed">Logout</span>
+        <span class="nav-text">Logout</span>
       </a>
     </li>
   </ul>

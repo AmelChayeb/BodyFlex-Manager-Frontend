@@ -1,46 +1,75 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { NgbCollapseModule, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-sidebar',
+  templateUrl: './sidebar.html',
+  styleUrls: ['./sidebar.css'],
   standalone: true,
   imports: [
-    RouterModule, 
-    CommonModule, 
-    NgbCollapseModule,
-    NgbDropdownModule 
-  ],
-  templateUrl: './sidebar.html',
-  styleUrl: './sidebar.css'
+    CommonModule,
+    RouterModule
+  ]
 })
-export class Sidebar implements OnInit {
-  @Output() collapsedChange = new EventEmitter<boolean>();
-  public isCollapsed = false;
-  public menuItems: any[];
+export class SidebarComponent implements OnInit {
+  menuItems = [
+    { title: 'Dashboard', path: '/dashboard', emoji: '📊' },
+    { title: 'Members', path: '/members', emoji: '👥' },
+    { title: 'Subscriptions', path: '/subscriptions', emoji: '💳' },
+    { title: 'Classes', path: '/classes', emoji: '🏋️' },
+    { title: 'Schedule', path: '/schedule', emoji: '📆' },
+    { title: 'Staff', path: '/staff', emoji: '👨‍💼' },
+    { title: 'Reports', path: '/reports', emoji: '📈' }
+  ];
 
-  constructor() {
-    this.menuItems = [
-  { title: 'Dashboard', path: '/dashboard', icon: 'ni ni-tv-2', emoji: '📊', class: '' },
-  { title: 'Members', path: '/members', icon: 'ni ni-single-02', emoji: '👤', class: '' },
-  { title: 'Subscriptions', path: '/subscriptions', icon: 'ni ni-credit-card', emoji: '💳', class: '' },
-  { title: 'Attendance', path: '/attendance', icon: 'ni ni-calendar-grid-58', emoji: '📅', class: '' },
-  { title: 'Subscription Offers', path: '/offers', icon: 'ni ni-tag', emoji: '🎁', class: '' }, 
-  { title: 'Staff', path: '/staff', icon: 'ni ni-circle-08', emoji: '👥', class: '' },
-  { title: 'Users', path: '/users', icon: 'ni ni-badge', emoji: '🔑', class: '' }
-];
+  userName: string = 'Admin User';
+  userRole: string = 'Gym Manager';
+
+  constructor(private router: Router) {}
+
+  ngOnInit(): void {
+    // Get user information from localStorage if available
+    const currentUser = localStorage.getItem('currentUser');
+    if (currentUser) {
+      try {
+        const userData = JSON.parse(currentUser);
+        this.userName = userData.username || 'Admin User';
+        
+        // Extract role from user data - handle different possible structures
+        if (userData.role) {
+          // If role is a string
+          if (typeof userData.role === 'string') {
+            this.userRole = userData.role;
+          } 
+          // If role is an object with name property
+          else if (userData.role.name) {
+            this.userRole = userData.role.name;
+          }
+        } 
+        // Check if the response message contains role information
+        else if (userData.message) {
+          // Example: "Login successful! Welcome ADMIN" - extract "ADMIN"
+          const rolePart = userData.message.split('Welcome ')[1];
+          if (rolePart) {
+            this.userRole = rolePart.trim();
+          }
+        }
+      } catch (e) {
+        console.error('Error parsing user data from localStorage', e);
+      }
+    }
   }
 
-  ngOnInit() {// Animation delay for sidebar items
-    setTimeout(() => {
-      document.querySelectorAll('.nav-item').forEach((item, index) => {
-        (item as HTMLElement).style.setProperty('--delay', `${index * 0.1}s`);
-      });
-    }, 100);
-  }
-   toggleCollapse() {
-    this.isCollapsed = !this.isCollapsed;
-    this.collapsedChange.emit(this.isCollapsed);
+  logout(): void {
+    // Clear all user data from localStorage
+    localStorage.removeItem('currentUser');
+    
+    // Additional items to clear if you have them
+    localStorage.removeItem('token');
+    localStorage.removeItem('userData');
+    
+    // Navigate to login page
+    this.router.navigate(['/login']);
   }
 }

@@ -1,0 +1,146 @@
+<div class="signup-container">
+  <div class="signup-card">
+    <div class="logo-container">
+      <img src="/assets/images/bodyflex-logo.png" alt="BodyFlex Logo" class="logo">
+    </div>
+    
+    <h2>Create Account</h2>
+    <p class="subtitle">Sign up to manage your gym</p>
+    
+    <!-- Success notification -->
+    <div *ngIf="signupSuccess" class="alert alert-success">
+      <span class="alert-icon">✅</span> Account created successfully! Redirecting to login...
+    </div>
+    
+    <!-- Error notification -->
+    <div *ngIf="error" class="alert alert-danger">
+      <span class="alert-icon">⚠️</span> {{error}}
+    </div>
+    
+    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username">
+          <span class="label-icon">👤</span> Username
+        </label>
+        <input 
+          type="text" 
+          id="username" 
+          formControlName="username" 
+          placeholder="Choose a username"
+          [ngClass]="{'invalid': submitted && f['username'].errors}"
+        >
+        <div *ngIf="submitted && f['username'].errors" class="error-message">
+          <span *ngIf="f['username'].errors['required']">Username is required</span>
+          <span *ngIf="f['username'].errors['minlength']">Username must be at least 4 characters</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">
+          <span class="label-icon">🔒</span> Password
+        </label>
+        <div class="password-input">
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            id="password" 
+            formControlName="password" 
+            placeholder="Create a strong password"
+            [ngClass]="{'invalid': submitted && f['password'].errors}"
+          >
+          <button type="button" class="toggle-password" (click)="togglePasswordVisibility()">
+            <i class="emoji-icon">{{showPassword ? '👁️‍🗨️' : '👁️'}}</i>
+          </button>
+        </div>
+        <div *ngIf="submitted && f['password'].errors" class="error-message">
+          <span *ngIf="f['password'].errors['required']">Password is required</span>
+          <span *ngIf="f['password'].errors['minlength']">Password must be at least 6 characters</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">
+          <span class="label-icon">🔒</span> Confirm Password
+        </label>
+        <div class="password-input">
+          <input 
+            [type]="showConfirmPassword ? 'text' : 'password'" 
+            id="confirmPassword" 
+            formControlName="confirmPassword" 
+            placeholder="Confirm your password"
+            [ngClass]="{'invalid': submitted && f['confirmPassword'].errors}"
+          >
+          <button type="button" class="toggle-password" (click)="toggleConfirmPasswordVisibility()">
+            <i class="emoji-icon">{{showConfirmPassword ? '👁️‍🗨️' : '👁️'}}</i>
+          </button>
+        </div>
+        <div *ngIf="submitted && f['confirmPassword'].errors" class="error-message">
+          <span *ngIf="f['confirmPassword'].errors['required']">Confirm Password is required</span>
+          <span *ngIf="f['confirmPassword'].errors['mustMatch']">Passwords must match</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="role">
+          <span class="label-icon">🔑</span> Role
+        </label>
+        <div class="select-container">
+          <select 
+            id="role" 
+            formControlName="role"
+            [ngClass]="{'invalid': submitted && f['role'].errors}"
+          >
+            <option value="">-- Select Role --</option>
+            <option [value]="roles.ADMIN">Administrator</option>
+            <option [value]="roles.STAFF">Staff Member</option>
+            <option [value]="roles.OWNER">Owner</option>
+          </select>
+        </div>
+        <div *ngIf="submitted && f['role'].errors" class="error-message">
+          <span *ngIf="f['role'].errors['required']">Role is required</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="email">
+          <span class="label-icon">📧</span> Email (optional)
+        </label>
+        <input 
+          type="email" 
+          id="email" 
+          formControlName="email" 
+          placeholder="Enter your email address"
+          [ngClass]="{'invalid': submitted && f['email'].errors}"
+        >
+        <div *ngIf="submitted && f['email'].errors" class="error-message">
+          <span *ngIf="f['email'].errors['email']">Please enter a valid email address</span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="fullName">
+          <span class="label-icon">📝</span> Full Name (optional)
+        </label>
+        <input 
+          type="text" 
+          id="fullName" 
+          formControlName="fullName" 
+          placeholder="Enter your full name"
+        >
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" [disabled]="loading" class="btn-signup">
+          <span *ngIf="loading" class="spinner"></span>
+          <span *ngIf="!loading">
+            <span class="signup-text">Create Account</span>
+            <span class="signup-icon">✅</span>
+          </span>
+        </button>
+      </div>
+    </form>
+    
+    <div class="login-link">
+      <p>Already have an account? <a routerLink="/login">Sign in</a></p>
+    </div>
+  </div>
+</div>
