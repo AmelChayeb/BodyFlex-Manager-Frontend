@@ -22,7 +22,7 @@
           <i class="fas fa-user-check"></i>
         </div>
         <div class="card-content">
-          <span class="card-value">{{ getActiveSubscriptionsCount() }}</span>
+          <span class="card-value">{{ activeSubscriptionsCount }}</span>
           <span class="card-label">Active Subscriptions</span>
         </div>
       </div>
@@ -33,7 +33,7 @@
           <i class="fas fa-hourglass-half"></i>
         </div>
         <div class="card-content">
-          <span class="card-value">{{ getExpiringSoonCount() }}</span>
+          <span class="card-value">{{ expiringSoonCount }}</span>
           <span class="card-label">Expiring Soon</span>
         </div>
       </div>
@@ -44,7 +44,7 @@
           <i class="fas fa-calendar-times"></i>
         </div>
         <div class="card-content">
-          <span class="card-value">{{ getExpiredSubscriptionsCount() }}</span>
+          <span class="card-value">{{ expiredSubscriptionsCount }}</span>
           <span class="card-label">Expired</span>
         </div>
       </div>
@@ -55,7 +55,7 @@
           <i class="fas fa-coins"></i>
         </div>
         <div class="card-content">
-          <span class="card-value">{{ getTotalRevenue() }} <span class="currency">DT</span></span>
+          <span class="card-value">{{ totalRevenue }} <span class="currency">DT</span></span>
           <span class="card-label">Total Revenue</span>
         </div>
       </div>
@@ -133,7 +133,7 @@
   <!-- Subscriptions Content -->
   <div class="subscriptions-content" *ngIf="!loading && filteredSubscriptions.length > 0">
     <!-- Subscription Groups -->
-    <div *ngFor="let group of getGroupedSubscriptions(); let i = index" class="subscription-group fade-in" [style.--delay]="0.6 + (i * 0.1) + 's'">
+    <div *ngFor="let group of groupedSubscriptions; let i = index" class="subscription-group fade-in" [style.--delay]="0.6 + (i * 0.1) + 's'">
       
       <!-- Group Header (when grouped) -->
       <div class="group-header" *ngIf="groupBy !== 'none'">
