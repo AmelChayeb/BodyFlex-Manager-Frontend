@@ -121,7 +121,7 @@ export class StaffComponenet implements OnInit {
     this.staffForm.reset();
   }
 
-  // Modified saveStaff to better handle errors and properly validate the form
+  // Modified saveStaff to properly handle staff updates
   saveStaff(): void {
     if (this.staffForm.invalid) {
       // Mark all fields as touched to show validation errors
@@ -136,55 +136,43 @@ export class StaffComponenet implements OnInit {
 
     console.log("Saving staff with data:", staffData); // Debug log
     
-    const saveOperation = this.isEditMode
-      ? this.staffService.updateStaff(staffData)
-      : this.staffService.addStaff(staffData);
-    
-    saveOperation.subscribe({
-      next: (updatedStaff) => {
-        // Update the local staff list if editing
-        if (this.isEditMode) {
-          const index = this.staffList.findIndex(s => s.idStaff === updatedStaff.idStaff);
-          if (index !== -1) {
-            this.staffList[index] = { ...updatedStaff, expanded: false };
-          }
-          this.filterStaff(); // Re-apply filters
-        }
-        
+    if (this.isEditMode) {
+      // Skip getting the latest data and just update with form data
+      // This simplifies the process and reduces points of failure
+      
+      // Make sure we have a valid ID before updating
+      if (!staffData.idStaff) {
+        this.showTemporaryNotification("Error: Cannot update staff without an ID.", 5000);
         this.saving = false;
-        this.showModal = false;
-        
-        // Only reload all staff if adding new staff (more efficient)
-        if (!this.isEditMode) {
-          this.loadStaff();
-        }
-        
-        // Show success notification
-        const message = this.isEditMode 
-          ? `${staffData.firstName} ${staffData.lastName}'s information has been updated`
-          : `${staffData.firstName} ${staffData.lastName} has been added to the team`;
-        this.showTemporaryNotification(message);
-      },
-      error: (err) => {
-        console.error('Failed to save staff:', err);
-        this.saving = false;
-        
-        // Show error notification with more specific details
-        let errorMsg = this.isEditMode ? 
-          `Failed to update ${staffData.firstName} ${staffData.lastName}. ` :
-          `Failed to add new staff member. `;
-          
-        if (err.status === 404) {
-          errorMsg += "The API endpoint was not found. Please check the server configuration.";
-        } else if (err.status === 400) {
-          errorMsg += "Invalid data was submitted. Please check all fields.";
-        } else {
-          errorMsg += "Please try again later.";
-        }
-        
-        this.showTemporaryNotification(errorMsg, 5000);
+        return;
       }
-    });
+      
+      this.staffService.updateStaff(staffData).subscribe({
+        next: (result) => {
+          this.handleSuccessfulSave(result, true);
+        },
+        error: (err) => {
+          console.error('Update staff error details:', err);
+          
+          // Log more details about the request
+          console.log('Attempted to update staff with ID:', staffData.idStaff);
+          console.log('Using endpoint:', `/api/staff/update-staff/${staffData.idStaff}`);
+          console.log('Full staff data sent:', JSON.stringify(staffData));
+          
+          this.handleSaveError(err, staffData, true);
+        }
+      });
+    } else {
+      // Adding new staff
+      this.staffService.addStaff(staffData).subscribe({
+        next: (result) => {
+          this.handleSuccessfulSave(result, false);
+        },
+        error: (err) => {
+          this.handleSaveError(err, staffData, false);
+        }
+      });
+    }
   }
 
   confirmDelete(staff: Staff): void {
@@ -287,5 +275,55 @@ export class StaffComponenet implements OnInit {
     setTimeout(() => {
       this.showNotification = false;
     }, duration);
+  }
+
+  // Helper methods for saveStaff to make the code cleaner
+  private handleSuccessfulSave(updatedStaff: Staff, isEdit: boolean): void {
+    // Update the local staff list if editing
+    if (isEdit) {
+      const index = this.staffList.findIndex(s => s.idStaff === updatedStaff.idStaff);
+      if (index !== -1) {
+        this.staffList[index] = { ...updatedStaff, expanded: false };
+      }
+      this.filterStaff(); // Re-apply filters
+    } else {
+      // For a new staff, add to the list
+      this.staffList.push({ ...updatedStaff, expanded: false });
+      this.filterStaff();
+    }
+    
+    this.saving = false;
+    this.showModal = false;
+    
+    // Only reload all staff if adding new staff (more efficient)
+    if (!isEdit) {
+      this.loadStaff();
+    }
+    
+    // Show success notification
+    const message = isEdit 
+      ? `${updatedStaff.firstName} ${updatedStaff.lastName}'s information has been updated`
+      : `${updatedStaff.firstName} ${updatedStaff.lastName} has been added to the team`;
+    this.showTemporaryNotification(message);
+  }
+
+  private handleSaveError(err: any, staffData: Staff, isEdit: boolean): void {
+    console.error('Failed to save staff:', err);
+    this.saving = false;
+    
+    // Show error notification with more specific details
+    let errorMsg = isEdit ? 
+      `Failed to update ${staffData.firstName} ${staffData.lastName}. ` :
+      `Failed to add new staff member. `;
+      
+    if (err.status === 404) {
+      errorMsg += "The API endpoint was not found. Please check the server configuration.";
+    } else if (err.status === 400) {
+      errorMsg += "Invalid data was submitted. Please check all fields.";
+    } else {
+      errorMsg += "Please try again later.";
+    }
+    
+    this.showTemporaryNotification(errorMsg, 5000);
   }
 }

@@ -23,9 +23,10 @@ private baseUrl = '/api/staff';
     return this.http.post<Staff>(`${this.baseUrl}/add-staff`, staff);
   }
 
-  updateStaff(staff: Staff): Observable<Staff> {
-    return this.http.put<Staff>(`${this.baseUrl}/update/${staff.idStaff}`, staff);
-  }
+ updateStaff(staff: Staff): Observable<Staff> {
+  return this.http.put<Staff>(`${this.baseUrl}/update`, staff);
+}
+
 
   deleteStaff(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/delete-staff/${id}`);
