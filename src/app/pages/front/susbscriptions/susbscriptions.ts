@@ -46,7 +46,12 @@ export class Susbscriptions implements OnInit {
   // Edit subscription modal
   showEditModal: boolean = false;
   editingSubscription: Subscription | null = null;
-  
+  activeSubscriptionsCount = 0;
+  expiringSoonCount = 0;
+  expiredSubscriptionsCount = 0;
+  totalRevenue = 0;
+  groupedSubscriptions: { key: string, subscriptions: Subscription[] }[] = [];
+
   constructor(
     private subscriptionService: SubscriptionService,
     private memberService: MemberService,
@@ -56,7 +61,18 @@ export class Susbscriptions implements OnInit {
   ngOnInit(): void {
     this.loadAllData();
   }
-  
+  updateComputedValues(): void {
+  this.activeSubscriptionsCount = this.subscriptions.filter(s => s.status === 'ACTIVE').length;
+
+  this.expiringSoonCount = this.subscriptions.filter(s =>
+    s.status === 'ACTIVE' && this.getDaysRemaining(s.endDate) <= 14 && this.getDaysRemaining(s.endDate) > 0
+  ).length;
+
+  this.expiredSubscriptionsCount = this.subscriptions.filter(s => s.status === 'EXPIRED').length;
+
+  this.totalRevenue = this.subscriptions.reduce((sum, s) => sum + (s.montantPaye || 0), 0);
+}
+
   loadAllData(): void {
     this.loading = false;
     
@@ -65,6 +81,7 @@ export class Susbscriptions implements OnInit {
       next: (data) => {
         this.subscriptions = data;
         this.applyFilters();
+        this.updateComputedValues();
         this.loading = false;
       },
       error: (error) => {
@@ -119,8 +136,26 @@ export class Susbscriptions implements OnInit {
     
     // Apply sorting
     this.sortSubscriptions();
+    this.sortSubscriptions();
+    this.updateComputedValues();  // ← Add this
+    this.updateGroupedSubscriptions();  // ← new function we will create
+      }
+  updateGroupedSubscriptions(): void {
+  if (this.groupBy === 'none') {
+    this.groupedSubscriptions = [{ key: 'All Subscriptions', subscriptions: this.getCurrentItems() }];
+  } else {
+    const groupMap = new Map<string, Subscription[]>();
+    this.getCurrentItems().forEach(sub => {
+      const key = this.groupBy === 'member'
+        ? `${sub.member?.firstName} ${sub.member?.lastName}`
+        : sub.offer?.type || 'Unknown';
+      if (!groupMap.has(key)) groupMap.set(key, []);
+      groupMap.get(key)?.push(sub);
+    });
+    this.groupedSubscriptions = Array.from(groupMap.entries()).map(([key, subs]) => ({ key, subscriptions: subs }));
   }
-  
+}
+
   // Sort subscriptions based on current sort field and direction
   sortSubscriptions(): void {
     this.filteredSubscriptions.sort((a, b) => {
@@ -177,33 +212,6 @@ export class Susbscriptions implements OnInit {
   getCurrentItems(): Subscription[] {
     const startIndex = (this.currentPage - 1) * this.itemsPerPage;
     return this.filteredSubscriptions.slice(startIndex, startIndex + this.itemsPerPage);
-  }
-  
-  // Group subscriptions by member or offer
-  getGroupedSubscriptions(): { key: string, subscriptions: Subscription[] }[] {
-    if (this.groupBy === 'none') {
-      return [{ key: 'All Subscriptions', subscriptions: this.getCurrentItems() }];
-    }
-    
-    const groupMap = new Map<string, Subscription[]>();
-    
-    this.getCurrentItems().forEach(sub => {
-      let key = '';
-      
-      if (this.groupBy === 'member' && sub.member) {
-        key = `${sub.member.firstName} ${sub.member.lastName}`;
-      } else if (this.groupBy === 'offer' && sub.offer) {
-        key = sub.offer.type;
-      }
-      
-      if (!groupMap.has(key)) {
-        groupMap.set(key, []);
-      }
-      
-      groupMap.get(key)?.push(sub);
-    });
-    
-    return Array.from(groupMap.entries()).map(([key, subs]) => ({ key, subscriptions: subs }));
   }
   
   // Format date to be more readable
@@ -346,30 +354,8 @@ export class Susbscriptions implements OnInit {
     if (typeof paid !== 'number' || typeof total !== 'number' || total === 0) return 0;
     return Math.min(100, Math.round((paid / total) * 100));
   }
-  
-  // Get the count of active subscriptions
-  getActiveSubscriptionsCount(): number {
-    return this.subscriptions.filter(s => s.status === 'ACTIVE').length;
-  }
 
-  // Get the count of expiring soon subscriptions
-  getExpiringSoonCount(): number {
-    return this.subscriptions.filter(s => 
-      s.status === 'ACTIVE' && this.getDaysRemaining(s.endDate) <= 14 && this.getDaysRemaining(s.endDate) > 0
-    ).length;
-  }
-
-  // Get the count of expired subscriptions
-  getExpiredSubscriptionsCount(): number {
-    return this.subscriptions.filter(s => s.status === 'EXPIRED').length;
-  }
-
-  // Calculate the total revenue
-  getTotalRevenue(): number {
-    return this.subscriptions.reduce((sum, s) => sum + (s.montantPaye || 0), 0);
-  }
-
-  // Add this getter to the Susbscriptions class
+  // Add this getter to the Subscriptions class
   get remainingAmount(): number {
     if (!this.editingSubscription || !this.editingSubscription.offer) {
       return 0; // Default to 0 if no subscription or offer is selected

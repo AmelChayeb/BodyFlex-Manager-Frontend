@@ -1,0 +1,183 @@
+<div class="dashboard-container">
+  <!-- Page Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <img src="assets/images/bodyflex-logo.png" alt="BodyFlex Logo" class="dashboard-logo">
+      <div class="header-text">
+        <h1>Welcome, {{ userName }}!</h1>
+        <p class="dashboard-date">{{ today | date:'EEEE, MMMM d, y' }}</p>
+      </div>
+    </div>
+    <div class="role-badge" [ngClass]="getRoleBadgeClass()">{{ userRole }}</div>
+  </div>
+
+  <!-- Quick Stats Row -->
+  <div class="quick-stats">
+    <div class="stat-card" [ngClass]="{'pulse-animation': statsAnimationEnabled}" *ngFor="let stat of quickStats; let i = index" 
+         [style]="{'animation-delay': i * 0.2 + 's'}">
+      <div class="stat-icon" [ngStyle]="{'background-color': stat.color}">
+        <i [class]="stat.icon"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ stat.value }}</h3>
+        <p>{{ stat.label }}</p>
+      </div>
+      <div class="stat-trend" *ngIf="stat.trend !== null && stat.trend !== undefined">
+        <span [ngClass]="{'trend-up': stat.trend > 0, 'trend-down': stat.trend < 0}">
+          <i class="fas" [ngClass]="{'fa-arrow-up': stat.trend > 0, 'fa-arrow-down': stat.trend < 0}"></i>
+          {{ stat.trend > 0 ? '+' : '' }}{{ stat.trend }}%
+        </span>
+        <span class="trend-period">vs. last month</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Content -->
+  <div class="dashboard-content">
+    
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="card-header">
+          <h3>Member Activity</h3>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <div class="color-dot" style="background-color: rgba(94, 114, 228, 0.9)"></div>
+              <span>Check-ins</span>
+            </div>
+            <div class="legend-item">
+              <div class="color-dot" style="background-color: rgba(130, 94, 228, 0.6)"></div>
+              <span>New Members</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="activityChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card" *ngIf="userRole === 'ADMIN' || userRole === 'OWNER'">
+        <div class="card-header">
+          <h3>Revenue Overview</h3>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <div class="color-dot" style="background-color: rgba(45, 206, 137, 0.9)"></div>
+              <span>Subscriptions</span>
+            </div>
+            <div class="legend-item">
+              <div class="color-dot" style="background-color: rgba(45, 206, 137, 0.5)"></div>
+              <span>One-time</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-card" *ngIf="userRole === 'STAFF'">
+        <div class="card-header">
+          <h3>Attendance Rate</h3>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <div class="color-dot" style="background-color: rgba(94, 114, 228, 0.9)"></div>
+              <span>Your Sessions</span>
+            </div>
+            <div class="legend-item">
+              <div class="color-dot" style="background-color: rgba(94, 114, 228, 0.5)"></div>
+              <span>Gym Average</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="classAttendanceChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Owner-specific Section -->
+    <div class="row" *ngIf="userRole === 'OWNER'">
+      <div class="info-card financial-summary">
+        <div class="card-header">
+          <h3>Financial Summary</h3>
+          <button class="view-all-btn">View Report</button>
+        </div>
+        <div class="financial-stats">
+          <div class="financial-stat">
+            <h4>Total Revenue</h4>
+            <p class="amount">{{ financialSummary.totalRevenue.toLocaleString() }} DT</p>
+            <p class="comparison" [ngClass]="{'positive': financialSummary.revenueChange > 0, 'negative': financialSummary.revenueChange < 0}">
+              <i class="fas" [ngClass]="{'fa-arrow-up': financialSummary.revenueChange > 0, 'fa-arrow-down': financialSummary.revenueChange < 0}"></i>
+              {{ financialSummary.revenueChange }}% from last month
+            </p>
+          </div>
+          <div class="financial-stat">
+            <h4>Expenses</h4>
+            <p class="amount">{{ financialSummary.expenses.toLocaleString() }} DT</p>
+            <p class="comparison" [ngClass]="{'positive': financialSummary.expensesChange < 0, 'negative': financialSummary.expensesChange > 0}">
+              <i class="fas" [ngClass]="{'fa-arrow-down': financialSummary.expensesChange < 0, 'fa-arrow-up': financialSummary.expensesChange > 0}"></i>
+              {{ Math.abs(financialSummary.expensesChange) }}% from last month
+            </p>
+          </div>
+          <div class="financial-stat">
+            <h4>Net Profit</h4>
+            <p class="amount">{{ financialSummary.netProfit.toLocaleString() }} DT</p>
+            <p class="comparison" [ngClass]="{'positive': financialSummary.profitChange > 0, 'negative': financialSummary.profitChange < 0}">
+              <i class="fas" [ngClass]="{'fa-arrow-up': financialSummary.profitChange > 0, 'fa-arrow-down': financialSummary.profitChange < 0}"></i>
+              {{ financialSummary.profitChange }}% from last month
+            </p>
+          </div>
+        </div>
+        <div class="chart-container profit-chart">
+          <canvas id="profitChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+   
+
+    <!-- Common Section for All Roles -->
+    <div class="row">
+      <div class="column">
+        <div class="info-card recent-activity">
+          <div class="card-header">
+            <h3>Recent Activity</h3>
+          </div>
+          <div class="activity-feed">
+            <div class="activity-item" *ngFor="let activity of recentActivities">
+              <div class="activity-icon" [ngStyle]="{'background-color': activity.iconColor}">
+                <i [class]="activity.icon"></i>
+              </div>
+              <div class="activity-details">
+                <p [innerHTML]="activity.message"></p>
+                <span class="activity-time">{{ activity.time }}</span>
+              </div>
+            </div>
+            
+            <!-- Show when no activities -->
+            <div *ngIf="recentActivities.length === 0" class="empty-state">
+              <i class="fas fa-inbox"></i>
+              <p>No recent activities</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="column">
+        <div class="info-card quick-actions">
+          <div class="card-header">
+            <h3>Quick Actions</h3>
+          </div>
+          <div class="actions-grid">
+            <button class="action-btn" *ngFor="let action of quickActions">
+              <div class="action-icon">
+                <i [class]="action.icon"></i>
+              </div>
+              <span>{{ action.label }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
