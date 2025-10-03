@@ -169,7 +169,7 @@
             <h3>Quick Actions</h3>
           </div>
           <div class="actions-grid">
-            <button class="action-btn" *ngFor="let action of quickActions">
+            <button class="action-btn" *ngFor="let action of quickActions" (click)="navigateTo(action.route)">
               <div class="action-icon">
                 <i [class]="action.icon"></i>
               </div>
