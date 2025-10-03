@@ -7,17 +7,17 @@
   </div>
 
   <div class="user-profile">
-    <div class="avatar">
-      <img src="assets/images/placeholder-user.jpg" alt="Admin">
+    <div class="avatar" [ngClass]="getRoleBadgeClass()">
+      <img src="assets/images/placeholder-user.jpg" alt="User Avatar">
     </div>
     <div class="user-info">
       <h6 class="user-name">{{ userName }}</h6>
-      <span class="user-role">{{ userRole }}</span>
+      <span class="user-role" [ngClass]="getRoleBadgeClass()">{{ userRole }}</span>
     </div>
   </div>
 
   <div class="sidebar-divider">
-    <span>Main Menu</span>
+    <span>Menu</span>
   </div>
 
   <ul class="sidebar-nav">
@@ -27,6 +27,14 @@
           <span class="emoji-icon">{{item.emoji}}</span>
         </div>
         <span class="nav-text">{{item.title}}</span>
+        
+        <!-- Show role indicator for admin-only items -->
+        <span *ngIf="item.roles.length === 1 && item.roles[0] === 'ADMIN'" 
+              class="role-indicator admin-only">Admin</span>
+        
+        <!-- Show role indicator for owner-only items -->
+        <span *ngIf="item.roles.length === 1 && item.roles[0] === 'OWNER'" 
+              class="role-indicator owner-only">Owner</span>
       </a>
     </li>
   </ul>
