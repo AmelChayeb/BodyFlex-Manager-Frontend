@@ -41,24 +41,28 @@ export class Attendance implements OnInit {
   // Calendar size toggle
   isCalendarExpanded: boolean = false;
   
+  // Attendance records
+  attendanceRecords: any[] = [];
+  
   constructor(
     private memberService: MemberService,
     private attendanceService: AttendanceService
   ) {}
 
   ngOnInit(): void {
-    this.loadMembers();
     this.initializeCalendar();
+    this.loadMembers();
+    // Remove loadAttendanceForDate from here - it's called in loadMembers
   }
-  
+
   loadMembers(): void {
     this.memberService.getAllMembers().subscribe({
       next: (data) => {
         this.members = data;
         this.applyFilters();
         
-        // Initialize attendance map for today
-        this.initializeAttendanceForDate(this.formatDateKey(this.selectedDate));
+        // Only load attendance after members are loaded
+        this.loadAttendanceForDate(this.selectedDate);
       },
       error: (err) => {
         console.error('Error loading members:', err);
@@ -165,19 +169,57 @@ export class Attendance implements OnInit {
   }
   
   initializeAttendanceForDate(dateKey: string): void {
-    if (!this.attendanceMap.has(dateKey)) {
+  if (!this.attendanceMap.has(dateKey)) {
+    const memberAttendance = new Map<number, boolean[]>();
+    
+    this.members.forEach(member => {
+      memberAttendance.set(member.idMember!, Array(8).fill(false));
+    });
+    
+    this.attendanceMap.set(dateKey, memberAttendance);
+  }
+
+  // Load real data from backend for this date
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  this.loadAttendanceForDate(date);
+}
+
+loadAttendanceForDate(date: Date): void {
+  const dateKey = this.formatDateKey(date);
+  const formattedDate = date.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+
+  this.attendanceService.getAllAttendance().subscribe({
+    next: (attendances) => {
       const memberAttendance = new Map<number, boolean[]>();
-      
+
+      // Initialize all members with false attendance
       this.members.forEach(member => {
         memberAttendance.set(member.idMember!, Array(8).fill(false));
       });
-      
+
+      // Process attendances that match the selected date
+      attendances.forEach(att => {
+        // Compare with formattedDate
+        if (att.date === formattedDate && att.member && att.member.idMember) {
+          const memberId = att.member.idMember;
+          // Get existing array or create a new one
+          const arr = memberAttendance.get(memberId) || Array(8).fill(false);
+          // Ensure sessionNumber is within bounds
+          if (att.sessionNumber >= 1 && att.sessionNumber <= 8) {
+            arr[att.sessionNumber - 1] = att.present;
+            memberAttendance.set(memberId, arr);
+          }
+        }
+      });
+
       this.attendanceMap.set(dateKey, memberAttendance);
-      
-      // In a real app, load attendance data from backend for this date
-      // this.loadAttendanceForDate(dateKey);
-    }
-  }
+      console.log(`✅ Attendance loaded for ${dateKey}`, memberAttendance);
+    },
+    error: (err) => console.error('❌ Error loading attendance:', err)
+  });
+}
+
   
   // Apply all filters (program type and search term)
   applyFilters(): void {
@@ -231,7 +273,7 @@ export class Attendance implements OnInit {
       return false;
     }
     
-    return true;
+    return true; // All 8 sessions should be available for full subscription
   }
   
   // Toggle attendance for a member's session
@@ -261,27 +303,27 @@ export class Attendance implements OnInit {
   }
   
   // Save attendance to backend
-  saveAttendance(member: Member, seanceIndex: number, isPresent: boolean, date: Date): void {
-    console.log(`Member ${member.firstName} ${member.lastName} (${member.idMember}) - Session ${seanceIndex + 1} on ${date.toLocaleDateString()}: ${isPresent ? 'Present' : 'Absent'}`);
-    
-    // Example of how to call the service
-    /* 
-    this.attendanceService.addAttendance({
-      present: isPresent,
-      date: date,
-      sessionNumber: seanceIndex + 1
-    }, member.idMember!).subscribe({
-      next: () => console.log('Attendance saved successfully'),
-      error: (err) => console.error('Error saving attendance', err)
-    });
-    */
-  }
+ saveAttendance(member: Member, seanceIndex: number, isPresent: boolean, date: Date): void {
+  const attendanceRecord = {
+    present: isPresent,
+    date: date.toISOString(),
+    sessionNumber: seanceIndex + 1,
+    activityType: member.programType || 'General'
+  };
+
+  this.attendanceService.addAttendance(attendanceRecord, member.idMember!).subscribe({
+    next: () => console.log('✅ Attendance saved successfully'),
+    error: (err) => console.error('❌ Error saving attendance:', err)
+  });
+}
+
   
   // Get subscription type (full or half)
   getSubscriptionType(member: Member): 'full' | 'half' {
     // TODO: Get actual subscription type from member data
-    // For now we'll simulate this with a simple rule
-    return member.idMember! % 2 === 0 ? 'full' : 'half';
+    // Replace the placeholder logic with actual subscription data
+    // For now, let's consider all members to have full subscription
+    return 'full';  // Changed from the modulo-based approach
   }
   
   // Get human-readable subscription label
@@ -303,9 +345,9 @@ export class Attendance implements OnInit {
   
   // Check if this session is from a renewal subscription
   isRenewalSession(member: Member, seanceIndex: number): boolean {
-    // In a real app, you'd track which sessions are from renewals
-    // For demo purposes, let's consider sessions 5-8 as renewal for members with renewals
-    return this.hasRenewal(member) && seanceIndex >= 4;
+    // Remove the incorrect renewal logic - we shouldn't mark sessions 5-8 as renewal
+    // In a real app, you'd track which sessions are from actual renewals
+    return false; // Changed from the previous logic
   }
   
   // Get progress width for the subscription progress bar

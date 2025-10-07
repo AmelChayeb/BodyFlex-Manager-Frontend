@@ -1,9 +1,10 @@
 import { Member } from './Member';
 
 export interface Attendance {
-  Date: string | number | Date;
   idAttendance?: number;
   date: string;
   activityType: string;
+  present: boolean;
+  sessionNumber: number;
   member?: Member;
 }

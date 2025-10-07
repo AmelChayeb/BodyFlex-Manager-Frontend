@@ -12,9 +12,9 @@ private baseUrl = '/api/attendance';
 
   constructor(private http: HttpClient) {}
 
-  addAttendance(attendance: Attendance, memberId: number): Observable<Attendance> {
-    return this.http.post<Attendance>(`${this.baseUrl}/add/${memberId}`, attendance);
-  }
+addAttendance(attendance: Attendance, memberId: number): Observable<Attendance> {
+  return this.http.post<Attendance>(`${this.baseUrl}/member/${memberId}/add`, attendance);
+}
 
   getAttendanceByMember(memberId: number): Observable<Attendance[]> {
     return this.http.get<Attendance[]>(`${this.baseUrl}/member/${memberId}`);
