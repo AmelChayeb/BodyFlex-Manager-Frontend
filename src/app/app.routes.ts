@@ -11,6 +11,7 @@ import { LoginComponent } from './pages/admin/login/login';
 import { Signup } from './pages/admin/signup/signup';
 
 export const routes: Routes = [
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
    { path: 'signup', component: Signup },
   {
