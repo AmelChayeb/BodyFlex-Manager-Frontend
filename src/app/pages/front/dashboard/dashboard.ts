@@ -545,7 +545,7 @@ export class Dashboard implements OnInit, AfterViewInit {
           
           // Count check-ins for this day
           const dayAttendances = attendances.filter(attendance => {
-            const checkInDate = new Date(attendance.Date);
+            const checkInDate = new Date(attendance.date);
             return checkInDate >= dayStart && checkInDate <= dayEnd;
           });
           
