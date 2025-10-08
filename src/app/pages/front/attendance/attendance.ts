@@ -11,11 +11,12 @@ import { SubscriptionOffer } from '../../../models/SubscriptionOffer';
 import { ProgramType } from '../../../models/ProgramType';
 import { Attendance as AttendanceModel } from '../../../models/Attendance';
 import { Status } from '../../../models/Status';
+import { Duration } from '../../../models/Duration';
 
 // Member extended with subscriptions and active program types
 interface MemberWithSubscriptions extends Member {
   subscriptions?: Subscription[];
-  activePrograms?: string[]; // e.g. ['NATATION', 'MUSCULATION']
+  activePrograms?: string[];
 }
 
 // Calendar day model for rendering
@@ -72,6 +73,9 @@ export class Attendance implements OnInit {
   /*******************************
    * Members + subscriptions load
    ******************************/
+  /**
+   * Modified loadMembersWithSubscriptions method to correctly track active programs
+   */
   loadMembersWithSubscriptions(): void {
     this.memberService.getAllMembers().subscribe({
       next: (members) => {
@@ -79,21 +83,16 @@ export class Attendance implements OnInit {
         const subscriptionRequests = members.map(member => {
           if (member.idMember) {
             return this.memberService.getSubscriptionsByMember(member.idMember).pipe(
-              map((subscriptions: any) => { // Use 'any' temporarily to avoid type conflicts
+              map((subscriptions: any) => {
                 // Store subscriptions for this member
                 this.memberSubscriptionsMap.set(member.idMember!, subscriptions);
                 
-                // Extract program types from subscriptions
+                // Extract program types ONLY from active subscriptions
                 const activePrograms = new Set<string>();
                 
-                // Add the member's default program type
-                if (member.programType) {
-                  activePrograms.add(member.programType.toString());
-                }
-                
-                // Add program types from subscriptions
+                // Only add program types from active subscriptions
                 subscriptions.forEach((sub: any) => {
-                  if (sub.offer && sub.offer.type) {
+                  if (sub.status === 'ACTIVE' && sub.offer && sub.offer.type) {
                     activePrograms.add(sub.offer.type.toUpperCase());
                   }
                 });
@@ -110,7 +109,7 @@ export class Attendance implements OnInit {
           return of({
             ...member,
             subscriptions: [],
-            activePrograms: member.programType ? [member.programType.toString()] : []
+            activePrograms: []  // Empty array instead of defaulting to programType
           } as MemberWithSubscriptions);
         });
 
@@ -127,7 +126,6 @@ export class Attendance implements OnInit {
           },
           error: (err) => {
             console.error('Error fetching member subscriptions', err);
-            // Still set members so UI isn't blocked
             this.members = members.map(m => ({
               ...m,
               subscriptions: [],
@@ -424,6 +422,14 @@ export class Attendance implements OnInit {
    * Get the number of sessions for a specific subscription based on its duration
    */
   getSessionsForSubscription(subscription: any): number {
+    // Program-specific session counts
+    if (subscription.offer?.type) {
+      const programType = subscription.offer.type.toLowerCase();
+      if (programType === 'karate') return 4;
+      if (programType === 'kickboxing') return 6;
+      // Add other program-specific counts as needed
+    }
+    
     // Default to 8 if no duration information is available
     if (!subscription.offer || !subscription.offer.duration) {
       return 8;
@@ -441,9 +447,8 @@ export class Attendance implements OnInit {
       default: return 8;
     }
   }
-
   /**
-   * Get the total number of sessions for a member across all subscriptions
+   * Get total sessions for a member across all subscriptions
    */
   getTotalSessions(member: MemberWithSubscriptions): number {
     if (!member.idMember) return 0;
@@ -454,7 +459,10 @@ export class Attendance implements OnInit {
     // Sum up sessions for all active subscriptions
     return subscriptions
       .filter((sub: any) => sub.status === 'ACTIVE')
-      .reduce((total, sub: any) => total + this.getSessionsForSubscription(sub), 0);
+      .reduce((total, sub: any) => {
+        if (!sub.offer || !sub.offer.duration) return total + 8;
+        return total + this.getSessionsCountFromDuration(sub.offer.duration);
+      }, 0);
   }
 
   getAttendedSessionsCount(member: MemberWithSubscriptions): number {
@@ -790,13 +798,39 @@ export class Attendance implements OnInit {
       sub.offer?.type?.toUpperCase() === programType.toUpperCase()
     );
     
-    // Return standard 8 sessions if no specific subscription found
-    if (!subscription) return Array(8).fill(1);
+    // Return default if no subscription found
+    if (!subscription || !subscription.offer) return Array(8).fill(0);
     
-    // Get the total number of sessions for this subscription
-    const sessionCount = Math.min(8, this.getSessionsForSubscription(subscription));
+    // Get session count from subscription duration
+    const sessionCount = this.getSessionsCountFromDuration(subscription.offer.duration);
     
     // Create array with available sessions
-    return Array(8).fill(0).map((_, i) => i < sessionCount ? 1 : 0);
+    const sessionArray = Array(8).fill(0);
+    for (let i = 0; i < Math.min(8, sessionCount); i++) {
+      sessionArray[i] = 1;
+    }
+    
+    return sessionArray;
+  }
+
+  /**
+   * Get the number of sessions based on the Duration enum
+   */
+  getSessionsCountFromDuration(duration: Duration): number {
+    switch (duration) {
+      case Duration.FOUR_SESSIONS:
+        return 4;
+      case Duration.SIX_SESSIONS:
+        return 6;
+      case Duration.EIGHT_SESSIONS:
+        return 8;
+      case Duration.ONE_MONTH:
+      case Duration.THREE_MONTHS:
+      case Duration.SIX_MONTHS:
+      case Duration.ONE_YEAR:
+        return 8; // Default to 8 sessions for time-based subscriptions
+      default:
+        return 8; // Default
+    }
   }
 }
