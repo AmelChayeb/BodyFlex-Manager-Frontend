@@ -295,28 +295,66 @@ loadAttendanceForDate(date: Date): void {
       dateMemberMap.set(memberId, attendance);
     }
     
-    // Toggle attendance status
-    attendance[seanceIndex] = !attendance[seanceIndex];
+    // Check current state to determine if we're adding or removing attendance
+    const currentlyPresent = attendance[seanceIndex];
     
-    // Update backend
-    this.saveAttendance(member, seanceIndex, attendance[seanceIndex], this.selectedDate);
+    if (currentlyPresent) {
+      // Delete the attendance record
+      this.deleteAttendance(member, seanceIndex);
+    } else {
+      // Add new attendance record
+      this.saveAttendance(member, seanceIndex, true, this.selectedDate);
+    }
+    
+    // Toggle the visual state immediately for responsiveness
+    attendance[seanceIndex] = !attendance[seanceIndex];
+  }
+  
+  // Delete attendance from backend
+  deleteAttendance(member: Member, seanceIndex: number): void {
+    const formattedDate = this.selectedDate.toISOString().split('T')[0];
+    const sessionNumber = seanceIndex + 1;
+    
+    // First find the attendance record ID
+    this.attendanceService.getAllAttendance().subscribe({
+      next: (attendances) => {
+        // Find the specific attendance record to delete
+        const attendanceToDelete = attendances.find(att => 
+          att.date === formattedDate && 
+          att.sessionNumber === sessionNumber && 
+          att.member && 
+          att.member.idMember === member.idMember &&
+          att.activityType === (member.programType || 'General')
+        );
+        
+        if (attendanceToDelete && attendanceToDelete.idAttendance) {
+          // Delete the found attendance
+          this.attendanceService.deleteAttendance(attendanceToDelete.idAttendance).subscribe({
+            next: () => console.log('✅ Attendance deleted successfully'),
+            error: (err) => console.error('❌ Error deleting attendance:', err)
+          });
+        } else {
+          console.warn('⚠️ Could not find attendance record to delete');
+        }
+      },
+      error: (err) => console.error('❌ Error finding attendance to delete:', err)
+    });
   }
   
   // Save attendance to backend
- saveAttendance(member: Member, seanceIndex: number, isPresent: boolean, date: Date): void {
-  const attendanceRecord = {
-    present: isPresent,
-    date: date.toISOString(),
-    sessionNumber: seanceIndex + 1,
-    activityType: member.programType || 'General'
-  };
+  saveAttendance(member: Member, seanceIndex: number, isPresent: boolean, date: Date): void {
+    const attendanceRecord = {
+      present: isPresent,
+      date: date.toISOString().split('T')[0], // Use YYYY-MM-DD format
+      sessionNumber: seanceIndex + 1,
+      activityType: member.programType || 'General'
+    };
 
-  this.attendanceService.addAttendance(attendanceRecord, member.idMember!).subscribe({
-    next: () => console.log('✅ Attendance saved successfully'),
-    error: (err) => console.error('❌ Error saving attendance:', err)
-  });
-}
-
+    this.attendanceService.addAttendance(attendanceRecord, member.idMember!).subscribe({
+      next: () => console.log('✅ Attendance saved successfully'),
+      error: (err) => console.error('❌ Error saving attendance:', err)
+    });
+  }
   
   // Get subscription type (full or half)
   getSubscriptionType(member: Member): 'full' | 'half' {
