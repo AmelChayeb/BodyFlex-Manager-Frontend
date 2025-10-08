@@ -73,6 +73,9 @@ export class Attendance implements OnInit {
   /*******************************
    * Members + subscriptions load
    ******************************/
+  /**
+   * Modified loadMembersWithSubscriptions method to correctly track active programs
+   */
   loadMembersWithSubscriptions(): void {
     this.memberService.getAllMembers().subscribe({
       next: (members) => {
@@ -80,21 +83,16 @@ export class Attendance implements OnInit {
         const subscriptionRequests = members.map(member => {
           if (member.idMember) {
             return this.memberService.getSubscriptionsByMember(member.idMember).pipe(
-              map((subscriptions: any) => { // Use 'any' temporarily to avoid type conflicts
+              map((subscriptions: any) => {
                 // Store subscriptions for this member
                 this.memberSubscriptionsMap.set(member.idMember!, subscriptions);
                 
-                // Extract program types from subscriptions
+                // Extract program types ONLY from active subscriptions
                 const activePrograms = new Set<string>();
                 
-                // Add the member's default program type
-                if (member.programType) {
-                  activePrograms.add(member.programType.toString());
-                }
-                
-                // Add program types from subscriptions
+                // Only add program types from active subscriptions
                 subscriptions.forEach((sub: any) => {
-                  if (sub.offer && sub.offer.type) {
+                  if (sub.status === 'ACTIVE' && sub.offer && sub.offer.type) {
                     activePrograms.add(sub.offer.type.toUpperCase());
                   }
                 });
@@ -111,7 +109,7 @@ export class Attendance implements OnInit {
           return of({
             ...member,
             subscriptions: [],
-            activePrograms: member.programType ? [member.programType.toString()] : []
+            activePrograms: []  // Empty array instead of defaulting to programType
           } as MemberWithSubscriptions);
         });
 
