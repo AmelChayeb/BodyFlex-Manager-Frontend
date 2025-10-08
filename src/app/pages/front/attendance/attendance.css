@@ -577,9 +577,6 @@
     );
 }
 
-.legend-color.renewal {
-    background-color: #fb6340;
-}
 
 .members-list {
     padding: 1.5rem;
@@ -641,17 +638,7 @@
     position: relative;
 }
 
-.member-avatar.renewal::after {
-    content: '';
-    position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background-color: #fb6340;
-    border: 2px solid white;
-}
+
 
 .member-details {
     flex: 1;
@@ -804,123 +791,76 @@
 }
 
 .session-item.disabled {
-    background-color: #e9ecef;
-    color: #8898aa;
-    cursor: not-allowed;
-    opacity: 0.7;
-    background-image: repeating-linear-gradient(
-        45deg,
-        transparent,
-        transparent 3px,
-        rgba(0,0,0,0.05) 3px,
-        rgba(0,0,0,0.05) 6px
-    );
+    background-color: #f0f2f5;
+    opacity: 0.5;
+    background-image: none;
+    cursor: default;
 }
 
-.session-item.renewal-session {
-    border: 2px solid #fb6340;
+.session-item.disabled:hover {
+    transform: none;
+    box-shadow: none;
 }
 
-.session-item.renewal-session::before {
-    content: 'R';
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    width: 16px;
-    height: 16px;
+.session-item.disabled .session-status {
+    color: #adb5bd;
+    background-color: transparent;
+}
+
+/* Multi-subscription styles */
+.multi-subscription-attendance {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    border-top: 1px dashed rgba(0, 0, 0, 0.1);
+    padding-top: 0.75rem;
+}
+
+.subscription-track {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.7);
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s;
+}
+
+.subscription-track:hover {
+    background-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+/* Add these styles to your CSS file */
+
+.subscription-track-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 0.5rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #525f7f;
+}
+
+.program-icon {
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    background-color: #fb6340;
-    color: white;
-    font-size: 0.7rem;
-    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
+    font-size: 0.8rem;
+    color: white;
 }
 
-/* Responsive styles */
-@media (max-width: 992px) {
-    .card-header {
-        flex-direction: column;
-        gap: 1rem;
-    }
-    
-    .legend {
-        justify-content: flex-start;
-    }
-    
-    .search-filter-row {
-        flex-direction: column;
-    }
-    
-    .date-display {
-        width: 100%;
-        justify-content: space-between;
-    }
-    
-    .member-info {
-        flex-wrap: wrap;
-    }
-    
-    .subscription-info {
-        width: 100%;
-        margin-top: 1rem;
-        flex-direction: row;
-        align-items: center;
-    }
-    
-    .progress-container {
-        flex: 1;
-    }
-}
-
-@media (max-width: 768px) {
-    .sessions-tracker {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 0.5rem;
-    }
-    
-    .session-item {
-        height: 36px;
-    }
-    
-    .weekday {
-        font-size: 0.75rem;
-    }
-    
-    .calendar-day {
-        padding: 0.25rem;
-    }
-    
-    .day-number {
-        font-size: 0.9rem;
-    }
-}
-
-@media (max-width: 576px) {
-    .sessions-tracker {
-        grid-template-columns: repeat(4, 1fr);
-    }
-    
-    .legend {
-        gap: 0.5rem;
-    }
-    
-    .legend-item {
-        font-size: 0.75rem;
-    }
-    
-    .member-attendance-card {
-        padding: 1rem;
-    }
-    
-    .member-avatar {
-        width: 40px;
-        height: 40px;
-        font-size: 0.9rem;
-    }
-    
-    .member-name {
-        font-size: 1rem;
-    }
-}
+/* Program icons background colors */
+.program-icon.program-natation { background-color: #11cdef; }
+.program-icon.program-courscollectifs { background-color: #fb6340; }
+.program-icon.program-crossflex { background-color: #5e72e4; }
+.program-icon.program-karate { background-color: #11cdef; }
+.program-icon.program-kickboxing { background-color: #fb6340; }
+.program-icon.program-gymnsatique { background-color: #2dce89; }
+.program-icon.program-musculation { background-color: #5e72e4; }
