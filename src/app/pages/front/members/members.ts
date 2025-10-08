@@ -394,7 +394,29 @@ updateRemainingAmount(): void {
     this.memberService.addMember(this.newMember).subscribe({
       next: (member) => {
         if (this.selectedOfferId && member.idMember) {
-          this.subscriptionService.addSubscription(member.idMember, this.selectedOfferId, this.newSubscription.montantPaye).subscribe({
+          // Format dates properly before sending
+          const formattedStartDate = this.formatDateForBackend(this.newSubscription.startDate);
+          const formattedEndDate = this.formatDateForBackend(this.newSubscription.endDate);
+          
+          // Create a formatted subscription object
+          const formattedSubscription = {
+            startDate: formattedStartDate,
+            endDate: formattedEndDate,
+            status: this.newSubscription.status,
+            montantPaye: this.newSubscription.montantPaye,
+            montantRestant: this.newSubscription.montantRestant
+          };
+          
+          console.log('Sending subscription with dates:', {
+            start: formattedStartDate,
+            end: formattedEndDate
+          });
+          
+          this.subscriptionService.addSubscription(
+            member.idMember, 
+            this.selectedOfferId, 
+            this.newSubscription.montantPaye 
+          ).subscribe({
             next: () => {
               this.showAddMember = false;
               this.showNotification = true;
@@ -429,6 +451,18 @@ updateRemainingAmount(): void {
       },
     });
   }
+
+  // Add this new helper method to format dates consistently
+formatDateForBackend(dateString: string): string {
+  // Create a new Date object to ensure consistent format
+  const date = new Date(dateString);
+  
+  // Force date to noon to avoid timezone issues
+  date.setHours(12, 0, 0, 0);
+  
+  // Return as ISO string for the backend
+  return date.toISOString();
+}
 
   // Submit Edit Member Form
 submitEditMember(): void {
@@ -750,6 +784,19 @@ addSubscriptionToMember(member: Member): void {
     
     // Clear validation errors
     this.validationErrors = {};
+    
+    // Format dates properly
+    const formattedStartDate = this.formatDateForBackend(this.newMemberSubscription.startDate);
+    const formattedEndDate = this.formatDateForBackend(this.newMemberSubscription.endDate);
+    
+    // Create a formatted subscription object
+    const formattedSubscription = {
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
+      status: this.newMemberSubscription.status,
+      montantPaye: this.newMemberSubscription.montantPaye,
+      montantRestant: this.newMemberSubscription.montantRestant
+    };
     
     // Add subscription to the member
     this.subscriptionService.addSubscription(
