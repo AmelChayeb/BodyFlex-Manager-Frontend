@@ -133,7 +133,7 @@
   <!-- Subscriptions Content -->
   <div class="subscriptions-content" *ngIf="!loading && filteredSubscriptions.length > 0">
     <!-- Subscription Groups -->
-    <div *ngFor="let group of groupedSubscriptions; let i = index" class="subscription-group fade-in" [style.--delay]="0.6 + (i * 0.1) + 's'">
+    <div *ngFor="let group of groupedSubscriptions, let i = index" class="subscription-group fade-in" [style.--delay]="0.6 + (i * 0.1) + 's'">
       
       <!-- Group Header (when grouped) -->
       <div class="group-header" *ngIf="groupBy !== 'none'">
@@ -181,7 +181,7 @@
           </thead>
           
           <tbody>
-            <tr *ngFor="let subscription of group.subscriptions; let j = index" 
+            <tr *ngFor="let subscription of group.subscriptions, let j = index" 
                 class="subscription-row" 
                 [class.odd-row]="j % 2 === 0" 
                 [class.even-row]="j % 2 === 1">
@@ -307,7 +307,7 @@
               <label>Start Date</label>
               <div class="input-with-icon">
                 <i class="fas fa-calendar-alt"></i>
-                <input type="date" [(ngModel)]="editingSubscription!.startDate">
+                <input type="date" [(ngModel)]="editingSubscription!.startDate" (change)="calculateEndDate()">
               </div>
             </div>
             <div class="form-group">

@@ -301,8 +301,43 @@ export class Susbscriptions implements OnInit {
   saveEditedSubscription(): void {
     if (!this.editingSubscription) return;
     
-    this.subscriptionService.updateSubscription(this.editingSubscription).subscribe({
+    // Debugging
+    console.log('Before formatting - endDate:', this.editingSubscription.endDate);
+    
+    // Create a copy to avoid direct mutation
+    const subscriptionToUpdate = { ...this.editingSubscription };
+    
+    // Make sure both dates are present
+    if (!subscriptionToUpdate.endDate) {
+      // Auto-calculate end date if missing
+      this.calculateEndDate();
+      subscriptionToUpdate.endDate = this.editingSubscription.endDate;
+    }
+    
+    // Ensure dates are properly formatted as ISO strings
+    if (subscriptionToUpdate.startDate) {
+      // Always create a new Date from the value to ensure proper formatting
+      const startDate = new Date(subscriptionToUpdate.startDate);
+      // Format as ISO string
+      subscriptionToUpdate.startDate = startDate.toISOString();
+      console.log('Formatted startDate:', subscriptionToUpdate.startDate);
+    }
+    
+    if (subscriptionToUpdate.endDate) {
+      // Always create a new Date from the value to ensure proper formatting
+      const endDate = new Date(subscriptionToUpdate.endDate);
+      // Format as ISO string
+      subscriptionToUpdate.endDate = endDate.toISOString();
+      console.log('Formatted endDate:', subscriptionToUpdate.endDate);
+    }
+    
+    // Debugging
+    console.log('Sending subscription to update:', subscriptionToUpdate);
+    
+    // Now send the properly formatted subscription to the backend
+    this.subscriptionService.updateSubscription(subscriptionToUpdate).subscribe({
       next: (updated) => {
+        console.log('Received updated subscription:', updated);
         // Update subscription in the list
         const index = this.subscriptions.findIndex(s => 
           s.idSubscription === updated.idSubscription);
@@ -365,5 +400,40 @@ export class Susbscriptions implements OnInit {
     const amountPaid = this.editingSubscription.montantPaye || 0;
 
     return Math.max(0, totalPrice - amountPaid); // Ensure it doesn't go below 0
+  }
+
+  // Add this method to your component
+  calculateEndDate(): void {
+    if (!this.editingSubscription || !this.editingSubscription.startDate || !this.editingSubscription.offer?.duration) {
+      return;
+    }
+    
+    const startDate = new Date(this.editingSubscription.startDate);
+    const duration = this.editingSubscription.offer.duration;
+    let endDate = new Date(startDate);
+    
+    switch (duration) {
+      case Duration.ONE_MONTH:
+        endDate.setMonth(endDate.getMonth() + 1);
+        break;
+      case Duration.THREE_MONTHS:
+        endDate.setMonth(endDate.getMonth() + 3);
+        break;
+      case Duration.SIX_MONTHS:
+        endDate.setMonth(endDate.getMonth() + 6);
+        break;
+      case Duration.ONE_YEAR:
+        endDate.setFullYear(endDate.getFullYear() + 1);
+        break;
+      case Duration.FOUR_SESSIONS:
+      case Duration.SIX_SESSIONS:
+      case Duration.EIGHT_SESSIONS:
+        // For session-based subscriptions, default to 30 days
+        endDate.setDate(endDate.getDate() + 30);
+        break;
+    }
+    
+    // Update the end date in ISO format
+    this.editingSubscription.endDate = endDate.toISOString().split('T')[0];
   }
 }
