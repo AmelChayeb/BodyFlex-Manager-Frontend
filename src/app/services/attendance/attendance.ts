@@ -23,4 +23,8 @@ addAttendance(attendance: Attendance, memberId: number): Observable<Attendance> 
   getAllAttendance(): Observable<Attendance[]> {
     return this.http.get<Attendance[]>(`${this.baseUrl}/all`);
   }
+  // 🗑️ Delete attendance by ID
+  deleteAttendance(idAttendance: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/delete/${idAttendance}`);
+  }
 }
