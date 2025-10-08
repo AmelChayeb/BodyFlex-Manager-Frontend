@@ -122,10 +122,7 @@
                             <span class="legend-color disabled"></span>
                             <span>Not Available</span>
                         </div>
-                        <div class="legend-item">
-                            <span class="legend-color renewal"></span>
-                            <span>Renewal</span>
-                        </div>
+                       
                     </div>
                 </div>
                 
@@ -137,18 +134,25 @@
                         <p>Try adjusting your filters or selecting a different date</p>
                     </div>
                     
+                    <!-- Update the multi-subscription UI section -->
+
+                    <!-- Use consistent design for both single and multiple subscriptions -->
                     <div *ngFor="let member of filteredMembers" class="member-attendance-card">
                         <div class="member-info">
-                            <div class="member-avatar" [ngClass]="{'renewal': hasRenewal(member)}">
+                            <div class="member-avatar">
                                 {{ member.firstName?.charAt(0) }}{{ member.lastName?.charAt(0) }}
                             </div>
                             <div class="member-details">
                                 <div class="member-name">{{ member.firstName }} {{ member.lastName }}</div>
                                 <div class="member-meta">
                                     <span class="member-id">ID: {{ member.idMember }}</span>
-                                    <span class="member-program" [ngClass]="'program-' + member.programType?.toLowerCase()">
-                                        {{ member.programType }}
-                                    </span>
+                                    <div class="member-subscriptions">
+                                        <span *ngFor="let program of member.activePrograms" 
+                                              class="member-program" 
+                                              [ngClass]="'program-' + program?.toLowerCase()">
+                                          {{ program }}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="subscription-info">
@@ -164,19 +168,40 @@
                             </div>
                         </div>
                         
-                        <div class="sessions-tracker">
-                            <div *ngFor="let i of [0,1,2,3,4,5,6,7]; let seanceIndex = index"
-                                class="session-item"
-                                [ngClass]="{
-                                    'present': isSeancePresent(member, seanceIndex),
-                                    'absent': !isSeancePresent(member, seanceIndex) && canAttendSeance(member, seanceIndex),
-                                    'disabled': !canAttendSeance(member, seanceIndex),
-                                    'renewal-session': isRenewalSession(member, seanceIndex)
-                                }"
-                                (click)="canAttendSeance(member, seanceIndex) && toggleAttendance(member, seanceIndex)">
-                                <div class="session-number">{{ seanceIndex + 1 }}</div>
-                                <div class="session-status">
-                                    <i class="fas" [ngClass]="isSeancePresent(member, seanceIndex) ? 'fa-check' : 'fa-times'"></i>
+                        <!-- Always use the multi-track layout for consistency -->
+                        <div class="multi-subscription-attendance">
+                            <div *ngFor="let program of member.activePrograms" class="subscription-track">
+                                <div class="subscription-track-header">
+                                    <div class="program-icon" [ngClass]="'program-' + program?.toLowerCase()">
+                                        <i class="fas" [ngClass]="getProgramIcon(program)"></i>
+                                    </div>
+                                    <span>{{ program }}</span>
+                                </div>
+                                <div class="sessions-tracker">
+                                    <ng-container *ngFor="let i of [0,1,2,3,4,5,6,7]; let seanceIndex = index">
+                                        <!-- Only show sessions that are available for this subscription -->
+                                        <div *ngIf="getSessionsDisplay(member, program)[seanceIndex]"
+                                             class="session-item"
+                                             [ngClass]="{
+                                                'present': isSeancePresentForProgram(member, seanceIndex, program),
+                                                'absent': !isSeancePresentForProgram(member, seanceIndex, program) && canAttendSeanceForProgram(member, seanceIndex, program),
+                                                'disabled': !canAttendSeanceForProgram(member, seanceIndex, program)
+                                             }"
+                                             (click)="canAttendSeanceForProgram(member, seanceIndex, program) && toggleAttendanceForProgram(member, seanceIndex, program)">
+                                            <div class="session-number">{{ seanceIndex + 1 }}</div>
+                                            <div class="session-status">
+                                                <i class="fas" [ngClass]="isSeancePresentForProgram(member, seanceIndex, program) ? 'fa-check' : 'fa-times'"></i>
+                                            </div>
+                                        </div>
+                                        <!-- Show disabled placeholder for unavailable sessions -->
+                                        <div *ngIf="!getSessionsDisplay(member, program)[seanceIndex]"
+                                             class="session-item disabled">
+                                            <div class="session-number">{{ seanceIndex + 1 }}</div>
+                                            <div class="session-status">
+                                                <i class="fas fa-minus"></i>
+                                            </div>
+                                        </div>
+                                    </ng-container>
                                 </div>
                             </div>
                         </div>
