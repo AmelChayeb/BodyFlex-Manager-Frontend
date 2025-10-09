@@ -84,14 +84,19 @@ export class Attendance implements OnInit {
           if (member.idMember) {
             return this.memberService.getSubscriptionsByMember(member.idMember).pipe(
               map((subscriptions: any) => {
-                // Store subscriptions for this member
-                this.memberSubscriptionsMap.set(member.idMember!, subscriptions);
+                // Filter out musculation subscriptions before storing
+                const nonMusculationSubscriptions = subscriptions.filter((sub: any) => 
+                  sub.offer?.type?.toUpperCase() !== 'MUSCULATION'
+                );
+                
+                // Store only non-musculation subscriptions for this member
+                this.memberSubscriptionsMap.set(member.idMember!, nonMusculationSubscriptions);
                 
                 // Extract program types ONLY from active subscriptions
                 const activePrograms = new Set<string>();
                 
                 // Only add program types from active subscriptions
-                subscriptions.forEach((sub: any) => {
+                nonMusculationSubscriptions.forEach((sub: any) => {
                   if (sub.status === 'ACTIVE' && sub.offer && sub.offer.type) {
                     activePrograms.add(sub.offer.type.toUpperCase());
                   }
@@ -100,7 +105,7 @@ export class Attendance implements OnInit {
                 // Return enhanced member object
                 return {
                   ...member,
-                  subscriptions,
+                  subscriptions: nonMusculationSubscriptions,
                   activePrograms: Array.from(activePrograms)
                 } as MemberWithSubscriptions;
               })
@@ -109,14 +114,17 @@ export class Attendance implements OnInit {
           return of({
             ...member,
             subscriptions: [],
-            activePrograms: []  // Empty array instead of defaulting to programType
+            activePrograms: []
           } as MemberWithSubscriptions);
         });
 
         // Wait for all subscription requests to complete
         forkJoin(subscriptionRequests).subscribe({
           next: (membersWithSubscriptions) => {
-            this.members = membersWithSubscriptions;
+            // Filter out members who have no active programs after removing musculation
+            this.members = membersWithSubscriptions.filter(member => 
+              member.activePrograms && member.activePrograms.length > 0
+            );
             this.applyFilters();
             
             // Initialize attendance skeleton for selected date
@@ -126,11 +134,14 @@ export class Attendance implements OnInit {
           },
           error: (err) => {
             console.error('Error fetching member subscriptions', err);
-            this.members = members.map(m => ({
-              ...m,
-              subscriptions: [],
-              activePrograms: m.programType ? [m.programType.toString()] : []
-            } as MemberWithSubscriptions));
+            // Filter out members with only musculation program type
+            this.members = members
+              .filter(m => m.programType?.toString() !== 'MUSCULATION')
+              .map(m => ({
+                ...m,
+                subscriptions: [],
+                activePrograms: m.programType ? [m.programType.toString()] : []
+              } as MemberWithSubscriptions));
             
             this.applyFilters();
             const dateKey = this.formatDateKey(this.selectedDate);
@@ -141,6 +152,19 @@ export class Attendance implements OnInit {
       },
       error: (err) => {
         console.error('Error loading members:', err);
+        // Filter out members with musculation program type
+        this.members = this.members
+          .filter(m => m.programType?.toString() !== 'MUSCULATION')
+          .map(m => ({
+            ...m,
+            subscriptions: [],
+            activePrograms: m.programType ? [m.programType.toString()] : []
+          } as MemberWithSubscriptions));
+        
+        this.applyFilters();
+        const dateKey = this.formatDateKey(this.selectedDate);
+        this.initializeAttendanceForDate(dateKey);
+        this.loadAttendanceForDate(this.selectedDate);
       }
     });
   }
@@ -267,7 +291,10 @@ export class Attendance implements OnInit {
       this.members.forEach(member => {
         if (member.activePrograms) {
           member.activePrograms.forEach(program => {
-            activityTypes.add(program.toString());
+            // Exclude musculation program
+            if (program.toString() !== 'MUSCULATION') {
+              activityTypes.add(program.toString());
+            }
           });
         }
       });
@@ -299,11 +326,11 @@ export class Attendance implements OnInit {
     // Get all attendance records
     this.attendanceService.getAllAttendance().subscribe({
       next: (attendances) => {
-        console.log('All attendance:', attendances);
-        
-        // Filter attendance records for this date
-        const dateAttendances = attendances.filter(att => att.date === formattedDate);
-        console.log('Date attendance:', dateAttendances);
+        // Filter attendance records for this date and exclude musculation
+        const dateAttendances = attendances.filter(att => 
+          att.date === formattedDate && 
+          att.activityType.toUpperCase() !== 'MUSCULATION'
+        );
         
         // Group by activity type
         const activityDateMap = this.attendanceMap.get(dateKey)!;
