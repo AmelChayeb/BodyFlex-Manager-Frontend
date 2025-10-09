@@ -282,16 +282,16 @@ export class Members implements OnInit {
         endDate = this.addMonths(startDate, 12);
         break;
       case 'FOUR_SESSIONS':
-        // 1 session per week → 4 weeks = 1 month
-        endDate = this.addWeeks(startDate, 4);
+        // Changed to use addMonths instead of addWeeks
+        endDate = this.addMonths(startDate, 1);
         break;
       case 'SIX_SESSIONS':
-        // Default to 3 months
+        // Use addMonths for consistency
         endDate = this.addMonths(startDate, 3);
         break;
       case 'EIGHT_SESSIONS':
-        // 2 sessions per week → 4 weeks = 1 month
-        endDate = this.addWeeks(startDate, 4);
+        // Changed to use addMonths instead of addWeeks
+        endDate = this.addMonths(startDate, 1);
         break;
     }
 
@@ -630,11 +630,15 @@ submitEditMember(): void {
       case 'ONE_YEAR':
         endDate = this.addMonths(startDate, 12);
         break;
-      // Sessions-based subscriptions default to 3 months
+      // Changed to use addMonths instead of addWeeks for sessions
       case 'FOUR_SESSIONS':
+        endDate = this.addMonths(startDate, 1);
+        break;
       case 'SIX_SESSIONS':
-      case 'EIGHT_SESSIONS':
         endDate = this.addMonths(startDate, 3);
+        break;
+      case 'EIGHT_SESSIONS':
+        endDate = this.addMonths(startDate, 1);
         break;
     }
     
@@ -751,13 +755,15 @@ addSubscriptionToMember(member: Member): void {
         endDate = this.addMonths(startDate, 12);
         break;
       case 'FOUR_SESSIONS':
-        endDate = this.addWeeks(startDate, 4); // 1 session per week for 4 weeks
+        // Changed to use addMonths instead of addWeeks
+        endDate = this.addMonths(startDate, 1);
         break;
       case 'SIX_SESSIONS':
         endDate = this.addMonths(startDate, 3); 
         break;
       case 'EIGHT_SESSIONS':
-        endDate = this.addWeeks(startDate, 4); // 2 sessions per week for 4 weeks
+        // Changed to use addMonths instead of addWeeks
+        endDate = this.addMonths(startDate, 1);
         break;
     }
     
@@ -790,13 +796,6 @@ addSubscriptionToMember(member: Member): void {
     const formattedEndDate = this.formatDateForBackend(this.newMemberSubscription.endDate);
     
     // Create a formatted subscription object
-    const formattedSubscription = {
-      startDate: formattedStartDate,
-      endDate: formattedEndDate,
-      status: this.newMemberSubscription.status,
-      montantPaye: this.newMemberSubscription.montantPaye,
-      montantRestant: this.newMemberSubscription.montantRestant
-    };
     
     // Add subscription to the member
     this.subscriptionService.addSubscription(
