@@ -59,6 +59,10 @@ export class Attendance implements OnInit {
 
   // UI state
   isCalendarExpanded: boolean = false;
+  showHistoricalData: boolean = false; // Track if we want to show historical data
+
+  // Attendance tracking history
+  allHistoricalAttendance: Map<string, AttendanceModel[]> = new Map(); // Store all historical attendance
 
   constructor(
     private memberService: MemberService,
@@ -243,9 +247,10 @@ export class Attendance implements OnInit {
   }
 
   selectDate(date: Date): void {
-    this.selectedDate = date;
+    this.selectedDate = new Date(date); // Create a new date object to avoid reference issues
     const dateKey = this.formatDateKey(date);
     this.initializeAttendanceForDate(dateKey);
+    this.loadAttendanceForDate(date); // Explicitly load attendance for the new date
   }
 
   goToToday(): void {
@@ -326,6 +331,9 @@ export class Attendance implements OnInit {
     // Get all attendance records
     this.attendanceService.getAllAttendance().subscribe({
       next: (attendances) => {
+        // Store all attendance records for history tracking
+        this.allHistoricalAttendance.set(formattedDate, attendances);
+        
         // Filter attendance records for this date and exclude musculation
         const dateAttendances = attendances.filter(att => 
           att.date === formattedDate && 
@@ -368,7 +376,8 @@ export class Attendance implements OnInit {
           }
         });
         
-        console.log('Updated attendance map:', this.attendanceMap);
+        // Refresh UI after loading attendance
+        this.applyFilters();
       },
       error: (err) => {
         console.error('Error loading attendance:', err);
@@ -400,6 +409,29 @@ export class Attendance implements OnInit {
         `${member.firstName} ${member.lastName}`.toLowerCase().includes(term) ||
         member.idMember?.toString().includes(term)
       );
+    }
+    
+    // If showing historical data, include all members with past attendance
+    if (this.showHistoricalData) {
+      const membersWithHistory = new Set<number>();
+      
+      // Collect all members that have any historical attendance
+      this.allHistoricalAttendance.forEach((attendances) => {
+        attendances.forEach(att => {
+          if (att.member?.idMember) {
+            membersWithHistory.add(att.member.idMember);
+          }
+        });
+      });
+      
+      // Include these members in the filtered list if they match other criteria
+      if (membersWithHistory.size > 0) {
+        const historicalMembers = this.members.filter(m => m.idMember && membersWithHistory.has(m.idMember));
+        
+        // Combine current filtered list with historical members
+        const combinedSet = new Set([...filtered, ...historicalMembers].map(m => m.idMember));
+        filtered = this.members.filter(m => m.idMember && combinedSet.has(m.idMember));
+      }
     }
     
     this.filteredMembers = filtered;
@@ -859,5 +891,79 @@ export class Attendance implements OnInit {
       default:
         return 8; // Default
     }
+  }
+
+  // Add these new methods to check subscription validity and access historical data
+
+  /**
+   * Check if subscription is valid for the selected date
+   */
+  isSubscriptionValidForDate(member: MemberWithSubscriptions, programType: string, date: Date): boolean {
+    if (!member.idMember) return false;
+    
+    const subscriptions = this.memberSubscriptionsMap.get(member.idMember);
+    if (!subscriptions || subscriptions.length === 0) return false;
+    
+    // Format date for comparison
+    const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const selectedDate = new Date(formattedDate);
+    
+    // Find subscription for this program type
+    return subscriptions.some((sub: any) => {
+      // Check if subscription type matches
+      if (sub.offer?.type?.toUpperCase() !== programType.toUpperCase()) return false;
+      
+      // Check date validity
+      const startDateStr = sub.startDate;
+      let endDateStr = sub.endDate;
+      
+      // If no end date but has a start date and duration, calculate end date
+      if (!endDateStr && startDateStr && sub.offer?.duration) {
+        const startDate = new Date(startDateStr);
+        const endDate = new Date(startDate);
+        
+        switch (sub.offer.duration) {
+          case Duration.ONE_MONTH:
+            endDate.setMonth(endDate.getMonth() + 1);
+            break;
+          case Duration.THREE_MONTHS:
+            endDate.setMonth(endDate.getMonth() + 3);
+            break;
+          case Duration.SIX_MONTHS:
+            endDate.setMonth(endDate.getMonth() + 6);
+            break;
+          case Duration.ONE_YEAR:
+            endDate.setFullYear(endDate.getFullYear() + 1);
+            break;
+          // For session-based subscriptions, use a generous timeframe (e.g., 3 months)
+          default:
+            endDate.setMonth(endDate.getMonth() + 3);
+        }
+        
+        endDateStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
+      }
+      
+      // Compare dates
+      const validStart = !startDateStr || new Date(startDateStr) <= selectedDate;
+      const validEnd = !endDateStr || new Date(endDateStr) >= selectedDate;
+      
+      return validStart && validEnd;
+    });
+  }
+
+  /**
+   * Toggle showing historical data
+   */
+  toggleHistoricalData(): void {
+    this.showHistoricalData = !this.showHistoricalData;
+    this.applyFilters(); // Reapply filters to update the view
+  }
+
+  /**
+   * Check if a session was available for historical tracking
+   */
+  wasSessionAvailable(member: MemberWithSubscriptions, programType: string, date: Date): boolean {
+    // For historical dates, check if subscription was active on that date
+    return this.isSubscriptionValidForDate(member, programType, date);
   }
 }

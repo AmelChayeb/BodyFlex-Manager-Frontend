@@ -864,3 +864,24 @@
 .program-icon.program-kickboxing { background-color: #fb6340; }
 .program-icon.program-gymnsatique { background-color: #2dce89; }
 .program-icon.program-musculation { background-color: #5e72e4; }
+
+/* Add to your attendance.css file */
+.history-pill {
+  background-color: #f0f0f0;
+}
+
+.history-pill.active {
+  background-color: #6c757d;
+  color: white;
+}
+
+.session-item.unavailable {
+  background-color: #f8f9fa;
+  color: #adb5bd;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.session-item.unavailable .session-status i {
+  color: #adb5bd;
+}
