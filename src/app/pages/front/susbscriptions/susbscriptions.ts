@@ -65,22 +65,36 @@ export class Susbscriptions implements OnInit {
     this.statusOptions = Object.values(Status);
   }
   updateComputedValues(): void {
-  // Count active subscriptions
-  this.activeSubscriptionsCount = this.subscriptions.filter(s => s.status === Status.ACTIVE).length;
+  // Count active subscriptions (not expired and not cancelled)
+  this.activeSubscriptionsCount = this.filteredSubscriptions.filter(s => 
+    s.status === Status.ACTIVE && this.getDaysRemaining(s.endDate) > 0
+  ).length;
 
-  // Fix expiring soon calculation
-  this.expiringSoonCount = this.subscriptions.filter(s => {
+  // Fix expiring soon calculation - only count active subscriptions expiring within 14 days
+  this.expiringSoonCount = this.filteredSubscriptions.filter(s => {
     if (s.status !== Status.ACTIVE || !s.endDate) return false;
     
     const daysRemaining = this.getDaysRemaining(s.endDate);
     return daysRemaining <= 14 && daysRemaining > 0;
   }).length;
 
-  // Fix expired subscriptions count
-  this.expiredSubscriptionsCount = this.subscriptions.filter(s => s.status === Status.EXPIRED).length;
+  // Fix expired subscriptions count - count anything with end date in the past or status=EXPIRED
+  this.expiredSubscriptionsCount = this.filteredSubscriptions.filter(s => {
+    if (s.status === Status.EXPIRED) return true;
+    if (!s.endDate) return false;
+    
+    return this.getDaysRemaining(s.endDate) <= 0;
+  }).length;
 
-  // Total revenue calculation
-  this.totalRevenue = this.subscriptions.reduce((sum, s) => sum + (s.montantPaye || 0), 0);
+  // Total revenue calculation - use filtered subscriptions for consistency
+  this.totalRevenue = this.filteredSubscriptions.reduce((sum, s) => sum + (s.montantPaye || 0), 0);
+  
+  console.log('Updated computed values:', {
+    active: this.activeSubscriptionsCount,
+    expiring: this.expiringSoonCount,
+    expired: this.expiredSubscriptionsCount,
+    revenue: this.totalRevenue
+  });
 }
 
   loadAllData(): void {
@@ -386,7 +400,26 @@ export class Susbscriptions implements OnInit {
         
         if (index !== -1) {
           this.subscriptions[index] = updated;
-          this.applyFilters();
+          
+          // Check if the status needs to be updated based on the new dates
+          const effectiveStatus = this.getEffectiveStatus(updated);
+          if (effectiveStatus !== updated.status) {
+            // Update the status in the backend
+            const statusUpdatedSubscription = { ...updated, status: effectiveStatus };
+            this.subscriptionService.updateSubscription(statusUpdatedSubscription).subscribe({
+              next: (finalUpdated) => {
+                this.subscriptions[index] = finalUpdated;
+                this.applyFilters();
+                // Make sure to update computed values
+                this.updateComputedValues();
+              },
+              error: (err) => console.error('Error updating status:', err)
+            });
+          } else {
+            this.applyFilters();
+            // Make sure to update computed values
+            this.updateComputedValues();
+          }
         }
         
         this.showNotification = true;
@@ -410,6 +443,8 @@ export class Susbscriptions implements OnInit {
         next: () => {
           this.subscriptions = this.subscriptions.filter(s => s.idSubscription !== id);
           this.applyFilters();
+          // Update computed values after deletion
+          this.updateComputedValues();
           
           this.showNotification = true;
           this.notificationMessage = '✅ Subscription deleted successfully';
