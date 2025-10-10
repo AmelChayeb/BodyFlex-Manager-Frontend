@@ -389,58 +389,58 @@ export class Attendance implements OnInit {
    * Filtering
    ******************************/
   applyFilters(): void {
-    let filtered = this.members;
-    
-    // Filter by class if not "all"
+    let filtered = [...this.members];
+
+    // If filtering by a specific class, keep members that have that program (history toggle does NOT restrict availability)
     if (this.selectedClass !== 'all') {
-      filtered = filtered.filter(member => 
-        member.activePrograms?.some(program => 
-          program.toLowerCase() === this.selectedClass.toLowerCase()
-        )
+      filtered = filtered.filter(member =>
+        member.activePrograms?.some(p => p.toLowerCase() === this.selectedClass.toLowerCase())
       );
     }
-    
+
     // Filter by search term
     if (this.searchTerm && this.searchTerm.trim() !== '') {
       const term = this.searchTerm.toLowerCase();
-      filtered = filtered.filter(member => 
-        member.firstName?.toLowerCase().includes(term) ||
-        member.lastName?.toLowerCase().includes(term) ||
-        `${member.firstName} ${member.lastName}`.toLowerCase().includes(term) ||
-        member.idMember?.toString().includes(term)
+      filtered = filtered.filter(member =>
+        (member.firstName || '').toLowerCase().includes(term) ||
+        (member.lastName || '').toLowerCase().includes(term) ||
+        (`${member.firstName || ''} ${member.lastName || ''}`).toLowerCase().includes(term) ||
+        (member.idMember?.toString() || '').includes(term)
       );
     }
-    
-    // If showing historical data, include all members with past attendance
-    if (this.showHistoricalData) {
-      const membersWithHistory = new Set<number>();
-      
-      // Collect all members that have any historical attendance
-      this.allHistoricalAttendance.forEach((attendances) => {
-        attendances.forEach(att => {
-          if (att.member?.idMember) {
-            membersWithHistory.add(att.member.idMember);
-          }
-        });
-      });
-      
-      // Include these members in the filtered list if they match other criteria
-      if (membersWithHistory.size > 0) {
-        const historicalMembers = this.members.filter(m => m.idMember && membersWithHistory.has(m.idMember));
-        
-        // Combine current filtered list with historical members
-        const combinedSet = new Set([...filtered, ...historicalMembers].map(m => m.idMember));
-        filtered = this.members.filter(m => m.idMember && combinedSet.has(m.idMember));
-      }
+
+    // If history toggle is OFF and we're in "all" programs, only show members available on selectedDate
+    if (!this.showHistoricalData && this.selectedClass === 'all') {
+      filtered = filtered.filter(member => this.isMemberAvailableOnDate(member, this.selectedDate));
     }
-    
+
+    // When showHistoricalData is true we intentionally do not filter out unavailable members
     this.filteredMembers = filtered;
   }
 
+isMemberAvailableOnDate(member: MemberWithSubscriptions, date: Date): boolean {
+    if (!member?.idMember) return false;
+
+    // Prefer activePrograms list if present
+    const programs = member.activePrograms?.length
+      ? member.activePrograms
+      : (this.memberSubscriptionsMap.get(member.idMember) || [])
+          .map((s: any) => s?.offer?.type)
+          .filter(Boolean);
+
+    for (const program of programs) {
+      if (this.isSubscriptionValidForDate(member, program, date)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
   filterByClass(classType: string): void {
     this.selectedClass = classType;
     this.applyFilters();
   }
+  
 
   /*******************************
    * Display helpers
@@ -956,7 +956,7 @@ export class Attendance implements OnInit {
    */
   toggleHistoricalData(): void {
     this.showHistoricalData = !this.showHistoricalData;
-    this.applyFilters(); // Reapply filters to update the view
+    this.applyFilters(); 
   }
 
   /**
