@@ -57,7 +57,7 @@ export class Members implements OnInit {
   // Add subscription properties
   newSubscription = {
     startDate: this.formatDate(new Date()),
-    endDate: this.formatDate(this.addMonths(new Date(), 1)),
+    endDate: ' ',
     status: Status.ACTIVE,
     montantPaye: 0,
     montantRestant: 0
@@ -67,7 +67,7 @@ export class Members implements OnInit {
   editSelectedOfferId: number | null = null;
   editSubscription = {
     startDate: this.formatDate(new Date()),
-    endDate: this.formatDate(this.addMonths(new Date(), 1)),
+    endDate: ' ',
     status: Status.ACTIVE,
     montantPaye: 0,
     montantRestant: 0,
@@ -86,7 +86,7 @@ export class Members implements OnInit {
   memberForNewSubscription: Member | null = null;
   newMemberSubscription = {
     startDate: this.formatDate(new Date()),
-    endDate: this.formatDate(this.addMonths(new Date(), 1)),
+    endDate: '',
     status: Status.ACTIVE,
     montantPaye: 0,
     montantRestant: 0
@@ -96,7 +96,7 @@ export class Members implements OnInit {
   // For the Add Subscription modal
   newSubscriptionProgramType: ProgramType = ProgramType.NATATION;
 
-  // Add this property to your component
+  // Add this a to your component
   memberAllSubscriptions: { [key: number]: any[] } = {};
 
   constructor(
@@ -174,36 +174,29 @@ export class Members implements OnInit {
   }
 
   // Filter by program type
-  filterByClass(classType: string): void {
-    this.selectedClass = classType;
-    
-    if (classType === 'all') {
-      this.filteredMembers = this.members; // Show all members
-    } else {
-      // Filter members by program type or subscription program type
-      this.filteredMembers = this.members.filter(member => {
-        // Check member's primary program type
-        const matchesPrimaryType = member.programType?.toLowerCase() === classType.toLowerCase();
-        
-        // Check if any of member's subscriptions have this program type
-        const hasMatchingSubscription = member.idMember !== undefined && 
-          this.getMemberSubscriptionTypes(member.idMember)
-            .some(type => type.toLowerCase() === classType.toLowerCase());
-        
-        // Return true if either condition is met
-        return matchesPrimaryType || hasMatchingSubscription;
-      });
-    }
-    
-    // Apply search filter if there's an active search term
-    if (this.searchTerm) {
-      this.filteredMembers = this.filteredMembers.filter(member => {
-        return member.firstName?.toLowerCase().includes(this.searchTerm) ||
-               member.lastName?.toLowerCase().includes(this.searchTerm) ||
-               member.phoneNumber?.includes(this.searchTerm);
-      });
-    }
+ filterByClass(classType: string): void {
+  this.selectedClass = classType.toLowerCase();
+  console.log(`[filterByClass] Selected class: ${classType}`);
+
+  if (this.selectedClass === 'all') {
+    this.filteredMembers = this.members;
+    return;
   }
+
+  this.filteredMembers = this.members.filter(member => {
+    const subscriptionTypes = member.idMember 
+      ? this.getMemberSubscriptionTypes(member.idMember).map(t => t?.toLowerCase() || '') 
+      : [];
+
+    const matchesSub = subscriptionTypes.some(t => t === this.selectedClass);
+
+    return matchesSub;
+  });
+
+  // Apply search after class filter
+  if (this.searchTerm) this.applyFilters();
+}
+
 
   // Search filter
   onSearch(event: Event): void {
@@ -212,20 +205,34 @@ export class Members implements OnInit {
   }
 
   // Apply both search + class filter
-  private applyFilters(): void {
-    this.filteredMembers = this.members.filter(member => {
-      const matchesSearch =
-        member.firstName?.toLowerCase().includes(this.searchTerm) ||
-        member.lastName?.toLowerCase().includes(this.searchTerm) ||
-        member.phoneNumber?.includes(this.searchTerm);
+ private applyFilters(): void {
+  const search = this.searchTerm?.toLowerCase() || '';
+  const selected = this.selectedClass?.toLowerCase() || 'all';
 
-      const matchesClass =
-        this.selectedClass === 'all' ||
-        member.programType?.toLowerCase() === this.selectedClass;
+  this.filteredMembers = this.members.filter(member => {
+    // ✅ 1. Match search bar (first name, last name, phone)
+    const matchesSearch =
+      !search ||
+      member.firstName?.toLowerCase().includes(search) ||
+      member.lastName?.toLowerCase().includes(search) ||
+      member.phoneNumber?.includes(search);
 
-      return matchesSearch && matchesClass;
-    });
-  }
+    // ✅ 2. Match class
+    if (selected === 'all') return matchesSearch;
+
+    const primaryMatch = member.programType?.toLowerCase() === selected;
+
+    // If subscription types exist, check them
+    let subscriptionMatch = false;
+    if (member.idMember !== undefined) {
+      const subscriptionTypes = this.getMemberSubscriptionTypes(member.idMember);
+      subscriptionMatch = subscriptionTypes.some(type => type.toLowerCase() === selected);
+    }
+
+    return matchesSearch && (primaryMatch || subscriptionMatch);
+  });
+}
+
 
   openAddMember() {
     this.showAddMember = true;
@@ -250,63 +257,42 @@ export class Members implements OnInit {
     return result;
   }
 
-  // Helper function to add weeks to a date
-  addWeeks(date: Date, weeks: number): Date {
-    const result = new Date(date);
-    result.setDate(result.getDate() + weeks * 7); // Add weeks in days
-    return result;
+  
+// Add weeks to a date
+addWeeks(date: Date, weeks: number): Date {
+  const result = new Date(date);
+  result.setDate(result.getDate() + weeks * 7);
+  return result;
+}
+
+// Centralized method to calculate end dates based on offer duration
+calculateEndDate(startDate: Date, duration: string): Date {
+  switch (duration) {
+    case 'ONE_MONTH':
+      return this.addMonths(startDate, 1);
+    case 'THREE_MONTHS':
+      return this.addMonths(startDate, 3);
+    case 'SIX_MONTHS':
+      return this.addMonths(startDate, 6);
+    case 'ONE_YEAR':
+      return this.addMonths(startDate, 12);
+    case 'FOUR_SESSIONS':
+      return this.addWeeks(startDate, 4);
+    case 'SIX_SESSIONS':
+      return this.addWeeks(startDate, 6);
+    case 'EIGHT_SESSIONS':
+      return this.addWeeks(startDate, 8);
+    default:
+      return this.addMonths(startDate, 1);
   }
+}
 
-  // Update end date based on selected offer
-  updateEndDateFromOffer(): void {
-    if (!this.selectedOfferId) return;
 
-    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.selectedOfferId);
-    if (!selectedOffer) return;
-
-    const startDate = new Date(this.newSubscription.startDate);
-    let endDate = new Date(startDate);
-
-    // Determine the end date based on duration
-    switch (selectedOffer.duration) {
-      case 'ONE_MONTH':
-        endDate = this.addMonths(startDate, 1);
-        break;
-      case 'THREE_MONTHS':
-        endDate = this.addMonths(startDate, 3);
-        break;
-      case 'SIX_MONTHS':
-        endDate = this.addMonths(startDate, 6);
-        break;
-      case 'ONE_YEAR':
-        endDate = this.addMonths(startDate, 12);
-        break;
-      case 'FOUR_SESSIONS':
-        // 1 session per week → 4 weeks = 1 month
-        endDate = this.addWeeks(startDate, 4);
-        break;
-      case 'SIX_SESSIONS':
-        // Default to 3 months
-        endDate = this.addMonths(startDate, 3);
-        break;
-      case 'EIGHT_SESSIONS':
-        // 2 sessions per week → 4 weeks = 1 month
-        endDate = this.addWeeks(startDate, 4);
-        break;
-    }
-
-    this.newSubscription.endDate = this.formatDate(endDate);
-
-    // Update payment amounts
-    if (selectedOffer.price) {
-      this.newSubscription.montantRestant = selectedOffer.price;
-    }
-  }
 
   // Update when offer is selected
   onOfferSelect(offerId: number): void {
     this.selectedOfferId = offerId;
-    this.updateEndDateFromOffer();
+   
   }
 
  // Update the remaining amount calculation
@@ -394,7 +380,22 @@ updateRemainingAmount(): void {
     this.memberService.addMember(this.newMember).subscribe({
       next: (member) => {
         if (this.selectedOfferId && member.idMember) {
-          this.subscriptionService.addSubscription(member.idMember, this.selectedOfferId, this.newSubscription.montantPaye).subscribe({
+          // Format dates properly before sending
+          const formattedStartDate = this.formatDateForBackend(this.newSubscription.startDate);
+          const formattedEndDate = this.formatDateForBackend(this.newSubscription.endDate);
+          
+          // Create a formatted subscription object
+          
+          console.log('Sending subscription with dates:', {
+            start: formattedStartDate,
+            end: formattedEndDate
+          });
+          
+          this.subscriptionService.addSubscription(
+            member.idMember, 
+            this.selectedOfferId, 
+            this.newSubscription.montantPaye 
+          ).subscribe({
             next: () => {
               this.showAddMember = false;
               this.showNotification = true;
@@ -429,6 +430,18 @@ updateRemainingAmount(): void {
       },
     });
   }
+
+  // Add this new helper method to format dates consistently
+formatDateForBackend(dateString: string): string {
+  // Create a new Date object to ensure consistent format
+  const date = new Date(dateString);
+  
+  // Force date to noon to avoid timezone issues
+  date.setHours(12, 0, 0, 0);
+  
+  // Return as ISO string for the backend
+  return date.toISOString();
+}
 
   // Submit Edit Member Form
 submitEditMember(): void {
@@ -540,7 +553,7 @@ submitEditMember(): void {
       this.editSelectedOfferId = subscription.offer?.idOffer || null;
       this.editSubscription = {
         startDate: subscription.startDate || this.formatDate(new Date()),
-        endDate: subscription.endDate || this.formatDate(this.addMonths(new Date(), 1)),
+        endDate: subscription.endDate || '',
         status: subscription.status || Status.ACTIVE,
         montantPaye: subscription.montantPaye || 0,
         montantRestant: subscription.montantRestant || 0,
@@ -569,48 +582,16 @@ submitEditMember(): void {
   // Add method to handle offer selection in edit form
   onEditOfferSelect(offerId: number): void {
     this.editSelectedOfferId = offerId;
-    this.updateEditEndDateFromOffer();
+    const selectedOffer = this.availableOffers.find(o => o.idOffer === offerId);
+      if (!selectedOffer) return;
+
+      this.editSubscription.endDate = this.formatDate(
+        this.calculateEndDate(new Date(this.editSubscription.startDate), selectedOffer.duration)
+      );
+
   }
 
-  // Add method to update end date based on selected offer in edit form
-  updateEditEndDateFromOffer(): void {
-    if (!this.editSelectedOfferId) return;
-    
-    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.editSelectedOfferId);
-    if (!selectedOffer) return;
-    
-    const startDate = new Date(this.editSubscription.startDate);
-    let endDate = new Date(startDate);
-    
-    // Determine the end date based on duration
-    switch(selectedOffer.duration) {
-      case 'ONE_MONTH':
-        endDate = this.addMonths(startDate, 1);
-        break;
-      case 'THREE_MONTHS':
-        endDate = this.addMonths(startDate, 3);
-        break;
-      case 'SIX_MONTHS':
-        endDate = this.addMonths(startDate, 6);
-        break;
-      case 'ONE_YEAR':
-        endDate = this.addMonths(startDate, 12);
-        break;
-      // Sessions-based subscriptions default to 3 months
-      case 'FOUR_SESSIONS':
-      case 'SIX_SESSIONS':
-      case 'EIGHT_SESSIONS':
-        endDate = this.addMonths(startDate, 3);
-        break;
-    }
-    
-    this.editSubscription.endDate = this.formatDate(endDate);
-    
-    // Update payment amounts
-    if (selectedOffer.price) {
-      this.editSubscription.montantRestant = selectedOffer.price - this.editSubscription.montantPaye;
-    }
-  }
+
 
   // Add method to update remaining amount when paid amount changes in edit form
   updateEditRemainingAmount(): void {
@@ -642,7 +623,7 @@ addSubscriptionToMember(member: Member): void {
   this.selectedSubscriptionOfferId = null;
   this.newMemberSubscription = {
     startDate: this.formatDate(new Date()),
-    endDate: this.formatDate(this.addMonths(new Date(), 1)),
+    endDate: '',
     status: Status.ACTIVE,
     montantPaye: 0,
     montantRestant: 0
@@ -651,8 +632,17 @@ addSubscriptionToMember(member: Member): void {
   // Pre-select the first matching offer if available
   const matchingOffers = this.getMatchingOffersForMember(member);
   if (matchingOffers.length > 0 && matchingOffers[0].idOffer) {
-    this.onSubscriptionOfferSelect(matchingOffers[0].idOffer);
+  const offerId = matchingOffers[0].idOffer;
+  this.selectedSubscriptionOfferId = offerId;
+  
+  const selectedOffer = this.availableOffers.find(o => o.idOffer === offerId);
+  if (selectedOffer) {
+    this.newMemberSubscription.endDate = this.formatDate(
+      this.calculateEndDate(new Date(this.newMemberSubscription.startDate), selectedOffer.duration)
+    );
   }
+}
+
   
   // Close the view member modal
   this.showViewMember = false;
@@ -680,60 +670,28 @@ addSubscriptionToMember(member: Member): void {
   onSubscriptionOfferSelect(offerId: number): void {
   this.selectedOfferId = offerId;
   this.selectedSubscriptionOfferId = offerId;
-  
-  // Get the selected offer
-  const selectedOffer = this.availableOffers.find(offer => offer.idOffer === offerId);
-  
-  if (selectedOffer) {
-    // Initialize amount paid to zero when selecting a new offer
-    this.newSubscription.montantPaye = 0;
-    // Update remaining amount based on the offer price
-    this.newSubscription.montantRestant = selectedOffer.price || 0;
-  }
+
+  const selectedOffer = this.availableOffers.find(o => o.idOffer === offerId);
+  if (!selectedOffer) return;
+
+  // Reset amounts
+  this.newSubscription.montantPaye = 0;
+  this.newSubscription.montantRestant = selectedOffer.price || 0;
+
+  this.newMemberSubscription.montantPaye = 0;
+  this.newMemberSubscription.montantRestant = selectedOffer.price || 0;
+
+  // Calculate and set end dates
+  this.newSubscription.endDate = this.formatDate(
+    this.calculateEndDate(new Date(this.newSubscription.startDate), selectedOffer.duration)
+  );
+
+  this.newMemberSubscription.endDate = this.formatDate(
+    this.calculateEndDate(new Date(this.newMemberSubscription.startDate), selectedOffer.duration)
+  );
 }
 
-  // Update end date based on selected offer for new subscription
-  updateSubscriptionEndDateFromOffer(): void {
-    if (!this.selectedSubscriptionOfferId) return;
-    
-    const selectedOffer = this.availableOffers.find(offer => offer.idOffer === this.selectedSubscriptionOfferId);
-    if (!selectedOffer) return;
-    
-    const startDate = new Date(this.newMemberSubscription.startDate);
-    let endDate = new Date(startDate);
-    
-    // Determine the end date based on duration
-    switch(selectedOffer.duration) {
-      case 'ONE_MONTH':
-        endDate = this.addMonths(startDate, 1);
-        break;
-      case 'THREE_MONTHS':
-        endDate = this.addMonths(startDate, 3);
-        break;
-      case 'SIX_MONTHS':
-        endDate = this.addMonths(startDate, 6);
-        break;
-      case 'ONE_YEAR':
-        endDate = this.addMonths(startDate, 12);
-        break;
-      case 'FOUR_SESSIONS':
-        endDate = this.addWeeks(startDate, 4); // 1 session per week for 4 weeks
-        break;
-      case 'SIX_SESSIONS':
-        endDate = this.addMonths(startDate, 3); 
-        break;
-      case 'EIGHT_SESSIONS':
-        endDate = this.addWeeks(startDate, 4); // 2 sessions per week for 4 weeks
-        break;
-    }
-    
-    this.newMemberSubscription.endDate = this.formatDate(endDate);
-    
-    // Update payment amounts
-    if (selectedOffer.price) {
-      this.newMemberSubscription.montantRestant = selectedOffer.price;
-    }
-  }
+
 
   // Submit new subscription for existing member
   submitAddSubscription(): void {
@@ -750,6 +708,10 @@ addSubscriptionToMember(member: Member): void {
     
     // Clear validation errors
     this.validationErrors = {};
+    
+    // Format dates properly
+    
+    // Create a formatted subscription object
     
     // Add subscription to the member
     this.subscriptionService.addSubscription(

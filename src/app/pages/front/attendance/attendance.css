@@ -15,8 +15,8 @@
 /* Header Section */
 .header {
     position: relative;
-    padding: 2.5rem 0 6rem;
-    margin-bottom: -3rem;
+    padding: 0rem 0 6rem;
+    margin-bottom: -9rem;
     text-align: center;
     background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%) !important;
     border-radius: 0 0 2rem 2rem;
@@ -32,7 +32,9 @@
 .dashboard-subtitle {
     color: rgba(255, 255, 255, 0.8);
     font-weight: 300;
-    margin-bottom: 1rem;
+    margin-top: 0.2rem;
+    margin-bottom:2rem ;
+   
 }
 
 .container-fluid {
@@ -864,3 +866,24 @@
 .program-icon.program-kickboxing { background-color: #fb6340; }
 .program-icon.program-gymnsatique { background-color: #2dce89; }
 .program-icon.program-musculation { background-color: #5e72e4; }
+
+/* Add to your attendance.css file */
+.history-pill {
+  background-color: #f0f0f0;
+}
+
+.history-pill.active {
+  background-color: #6c757d;
+  color: white;
+}
+
+.session-item.unavailable {
+  background-color: #f8f9fa;
+  color: #adb5bd;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.session-item.unavailable .session-status i {
+  color: #adb5bd;
+}

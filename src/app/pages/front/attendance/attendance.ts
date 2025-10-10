@@ -59,6 +59,10 @@ export class Attendance implements OnInit {
 
   // UI state
   isCalendarExpanded: boolean = false;
+  showHistoricalData: boolean = false; // Track if we want to show historical data
+
+  // Attendance tracking history
+  allHistoricalAttendance: Map<string, AttendanceModel[]> = new Map(); // Store all historical attendance
 
   constructor(
     private memberService: MemberService,
@@ -84,14 +88,19 @@ export class Attendance implements OnInit {
           if (member.idMember) {
             return this.memberService.getSubscriptionsByMember(member.idMember).pipe(
               map((subscriptions: any) => {
-                // Store subscriptions for this member
-                this.memberSubscriptionsMap.set(member.idMember!, subscriptions);
+                // Filter out musculation subscriptions before storing
+                const nonMusculationSubscriptions = subscriptions.filter((sub: any) => 
+                  sub.offer?.type?.toUpperCase() !== 'MUSCULATION'
+                );
+                
+                // Store only non-musculation subscriptions for this member
+                this.memberSubscriptionsMap.set(member.idMember!, nonMusculationSubscriptions);
                 
                 // Extract program types ONLY from active subscriptions
                 const activePrograms = new Set<string>();
                 
                 // Only add program types from active subscriptions
-                subscriptions.forEach((sub: any) => {
+                nonMusculationSubscriptions.forEach((sub: any) => {
                   if (sub.status === 'ACTIVE' && sub.offer && sub.offer.type) {
                     activePrograms.add(sub.offer.type.toUpperCase());
                   }
@@ -100,7 +109,7 @@ export class Attendance implements OnInit {
                 // Return enhanced member object
                 return {
                   ...member,
-                  subscriptions,
+                  subscriptions: nonMusculationSubscriptions,
                   activePrograms: Array.from(activePrograms)
                 } as MemberWithSubscriptions;
               })
@@ -109,14 +118,17 @@ export class Attendance implements OnInit {
           return of({
             ...member,
             subscriptions: [],
-            activePrograms: []  // Empty array instead of defaulting to programType
+            activePrograms: []
           } as MemberWithSubscriptions);
         });
 
         // Wait for all subscription requests to complete
         forkJoin(subscriptionRequests).subscribe({
           next: (membersWithSubscriptions) => {
-            this.members = membersWithSubscriptions;
+            // Filter out members who have no active programs after removing musculation
+            this.members = membersWithSubscriptions.filter(member => 
+              member.activePrograms && member.activePrograms.length > 0
+            );
             this.applyFilters();
             
             // Initialize attendance skeleton for selected date
@@ -126,11 +138,14 @@ export class Attendance implements OnInit {
           },
           error: (err) => {
             console.error('Error fetching member subscriptions', err);
-            this.members = members.map(m => ({
-              ...m,
-              subscriptions: [],
-              activePrograms: m.programType ? [m.programType.toString()] : []
-            } as MemberWithSubscriptions));
+            // Filter out members with only musculation program type
+            this.members = members
+              .filter(m => m.programType?.toString() !== 'MUSCULATION')
+              .map(m => ({
+                ...m,
+                subscriptions: [],
+                activePrograms: m.programType ? [m.programType.toString()] : []
+              } as MemberWithSubscriptions));
             
             this.applyFilters();
             const dateKey = this.formatDateKey(this.selectedDate);
@@ -141,6 +156,19 @@ export class Attendance implements OnInit {
       },
       error: (err) => {
         console.error('Error loading members:', err);
+        // Filter out members with musculation program type
+        this.members = this.members
+          .filter(m => m.programType?.toString() !== 'MUSCULATION')
+          .map(m => ({
+            ...m,
+            subscriptions: [],
+            activePrograms: m.programType ? [m.programType.toString()] : []
+          } as MemberWithSubscriptions));
+        
+        this.applyFilters();
+        const dateKey = this.formatDateKey(this.selectedDate);
+        this.initializeAttendanceForDate(dateKey);
+        this.loadAttendanceForDate(this.selectedDate);
       }
     });
   }
@@ -219,9 +247,9 @@ export class Attendance implements OnInit {
   }
 
   selectDate(date: Date): void {
-    this.selectedDate = date;
-    const dateKey = this.formatDateKey(date);
-    this.initializeAttendanceForDate(dateKey);
+    this.selectedDate = new Date(date); // Create a new date object to avoid reference issues
+    // No need to initialize here, it's handled in loadAttendanceForDate
+    this.loadAttendanceForDate(date);
   }
 
   goToToday(): void {
@@ -258,6 +286,106 @@ export class Attendance implements OnInit {
    * Attendance skeleton + load
    ******************************/
   initializeAttendanceForDate(dateKey: string): void {
+    this.initializeAttendanceMapForDate(dateKey);
+    // Do NOT call loadAttendanceForDate here - it's called explicitly elsewhere
+  }
+
+  loadAttendanceForDate(date: Date): void {
+    const dateKey = this.formatDateKey(date);
+    const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    
+    // Load all attendance records
+    this.attendanceService.getAllAttendance().subscribe({
+      next: (allAttendances) => {
+        // Group all attendance by date for historical tracking
+        this.allHistoricalAttendance = new Map();
+        allAttendances.forEach(att => {
+          if (att.date && att.activityType.toUpperCase() !== 'MUSCULATION') {
+            if (!this.allHistoricalAttendance.has(att.date)) {
+              this.allHistoricalAttendance.set(att.date, []);
+            }
+            this.allHistoricalAttendance.get(att.date)!.push(att);
+          }
+        });
+        
+        // Clear the attendance map to rebuild it
+        this.attendanceMap.clear();
+        
+        // Get today's date for comparison (to identify future dates)
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const selectedDate = new Date(formattedDate);
+        selectedDate.setHours(0, 0, 0, 0);
+        const isFutureDate = selectedDate > today;
+        
+        // Process attendance data
+        this.allHistoricalAttendance.forEach((attendances, dateStr) => {
+          // Determine if we should include this date's attendance records:
+          // 1. If it's the selected date, always include
+          // 2. If selected date is in the future, include all past dates
+          const recordDate = new Date(dateStr);
+          recordDate.setHours(0, 0, 0, 0);
+          
+          const isSelectedDate = dateStr === formattedDate;
+          const isPastDate = recordDate < selectedDate;
+          
+          if (isSelectedDate || (isFutureDate && isPastDate)) {
+            // Create a date key for this attendance date
+            const recordDateKey = this.formatDateKey(recordDate);
+            
+            // Initialize the attendance map for this date
+            if (!this.attendanceMap.has(recordDateKey)) {
+              this.initializeAttendanceMapForDate(recordDateKey);
+            }
+            
+            const activityDateMap = this.attendanceMap.get(recordDateKey)!;
+            
+            // Process each attendance record for this date
+            attendances.forEach(attendance => {
+              if (!attendance.member || !attendance.member.idMember) return;
+              
+              const activityType = attendance.activityType.toUpperCase();
+              const memberId = attendance.member.idMember;
+              const sessionIndex = attendance.sessionNumber - 1;
+              
+              // Ensure we have a map for this activity type
+              if (!activityDateMap.has(activityType)) {
+                activityDateMap.set(activityType, new Map<number, boolean[]>());
+              }
+              
+              // Get the member map for this activity
+              const memberMap = activityDateMap.get(activityType)!;
+              
+              // Get or create attendance array for this member
+              if (!memberMap.has(memberId)) {
+                memberMap.set(memberId, Array(8).fill(false));
+              }
+              
+              // Update attendance
+              const attendanceArray = memberMap.get(memberId)!;
+              if (sessionIndex >= 0 && sessionIndex < 8) {
+                attendanceArray[sessionIndex] = attendance.present;
+              }
+            });
+          }
+        });
+        
+        // Initialize map for selected date if not already created
+        if (!this.attendanceMap.has(dateKey)) {
+          this.initializeAttendanceMapForDate(dateKey);
+        }
+        
+        // Refresh UI after loading attendance
+        this.applyFilters();
+      },
+      error: (err) => {
+        console.error('Error loading attendance:', err);
+      }
+    });
+  }
+
+  // Add helper method to initialize attendance map for a date without triggering another load
+  initializeAttendanceMapForDate(dateKey: string): void {
     // Create a new map for this date if it doesn't exist
     if (!this.attendanceMap.has(dateKey)) {
       const activityTypeMap = new Map<string, Map<number, boolean[]>>();
@@ -267,7 +395,10 @@ export class Attendance implements OnInit {
       this.members.forEach(member => {
         if (member.activePrograms) {
           member.activePrograms.forEach(program => {
-            activityTypes.add(program.toString());
+            // Exclude musculation program
+            if (program.toString().toUpperCase() !== 'MUSCULATION') {
+              activityTypes.add(program.toString().toUpperCase());
+            }
           });
         }
       });
@@ -280,143 +411,142 @@ export class Attendance implements OnInit {
       
       this.attendanceMap.set(dateKey, activityTypeMap);
     }
-    
-    // Load attendance data from backend
-    const dateParts = dateKey.split('-').map(Number);
-    const date = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
-    this.loadAttendanceForDate(date);
   }
-
-  loadAttendanceForDate(date: Date): void {
-    const dateKey = this.formatDateKey(date);
-    const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    
-    // Ensure we have a map entry for this date
-    if (!this.attendanceMap.has(dateKey)) {
-      this.initializeAttendanceForDate(dateKey);
-    }
-    
-    // Get all attendance records
-    this.attendanceService.getAllAttendance().subscribe({
-      next: (attendances) => {
-        console.log('All attendance:', attendances);
-        
-        // Filter attendance records for this date
-        const dateAttendances = attendances.filter(att => att.date === formattedDate);
-        console.log('Date attendance:', dateAttendances);
-        
-        // Group by activity type
-        const activityDateMap = this.attendanceMap.get(dateKey)!;
-        
-        // Reset all attendance records for this date
-        activityDateMap.forEach((memberMap, activityType) => {
-          memberMap.clear();
-        });
-        
-        // Process each attendance record
-        dateAttendances.forEach(attendance => {
-          if (!attendance.member || !attendance.member.idMember) return;
-          
-          const activityType = attendance.activityType.toUpperCase();
-          const memberId = attendance.member.idMember;
-          const sessionIndex = attendance.sessionNumber - 1;
-          
-          // Ensure we have a map for this activity type
-          if (!activityDateMap.has(activityType)) {
-            activityDateMap.set(activityType, new Map<number, boolean[]>());
-          }
-          
-          // Get the member map for this activity
-          const memberMap = activityDateMap.get(activityType)!;
-          
-          // Get or create attendance array for this member
-          if (!memberMap.has(memberId)) {
-            memberMap.set(memberId, Array(8).fill(false));
-          }
-          
-          // Update attendance
-          const attendanceArray = memberMap.get(memberId)!;
-          if (sessionIndex >= 0 && sessionIndex < 8) {
-            attendanceArray[sessionIndex] = attendance.present;
-          }
-        });
-        
-        console.log('Updated attendance map:', this.attendanceMap);
-      },
-      error: (err) => {
-        console.error('Error loading attendance:', err);
-      }
-    });
-  }
-
+  
   /*******************************
    * Filtering
    ******************************/
   applyFilters(): void {
-    let filtered = this.members;
-    
-    // Filter by class if not "all"
+    let filtered = [...this.members];
+
+    // If filtering by a specific class, keep members that have that program (history toggle does NOT restrict availability)
     if (this.selectedClass !== 'all') {
-      filtered = filtered.filter(member => 
-        member.activePrograms?.some(program => 
-          program.toLowerCase() === this.selectedClass.toLowerCase()
-        )
+      filtered = filtered.filter(member =>
+        member.activePrograms?.some(p => p.toLowerCase() === this.selectedClass.toLowerCase())
       );
     }
-    
+
     // Filter by search term
     if (this.searchTerm && this.searchTerm.trim() !== '') {
       const term = this.searchTerm.toLowerCase();
-      filtered = filtered.filter(member => 
-        member.firstName?.toLowerCase().includes(term) ||
-        member.lastName?.toLowerCase().includes(term) ||
-        `${member.firstName} ${member.lastName}`.toLowerCase().includes(term) ||
-        member.idMember?.toString().includes(term)
+      filtered = filtered.filter(member =>
+        (member.firstName || '').toLowerCase().includes(term) ||
+        (member.lastName || '').toLowerCase().includes(term) ||
+        (`${member.firstName || ''} ${member.lastName || ''}`).toLowerCase().includes(term) ||
+        (member.idMember?.toString() || '').includes(term)
       );
     }
-    
+
+    // If history toggle is OFF and we're in "all" programs, only show members available on selectedDate
+    if (!this.showHistoricalData && this.selectedClass === 'all') {
+      filtered = filtered.filter(member => this.isMemberAvailableOnDate(member, this.selectedDate));
+    }
+
+    // When showHistoricalData is true we intentionally do not filter out unavailable members
     this.filteredMembers = filtered;
   }
 
+isMemberAvailableOnDate(member: MemberWithSubscriptions, date: Date): boolean {
+    if (!member?.idMember) return false;
+
+    // Prefer activePrograms list if present
+    const programs = member.activePrograms?.length
+      ? member.activePrograms
+      : (this.memberSubscriptionsMap.get(member.idMember) || [])
+          .map((s: any) => s?.offer?.type)
+          .filter(Boolean);
+
+    for (const program of programs) {
+      if (this.isSubscriptionValidForDate(member, program, date)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
   filterByClass(classType: string): void {
     this.selectedClass = classType;
     this.applyFilters();
   }
+  
 
   /*******************************
    * Display helpers
    ******************************/
   // For display: member considered present if present in ANY of their activities for the session
-  isSeancePresent(member: MemberWithSubscriptions, seanceIndex: number): boolean {
-    if (!member.idMember) return false;
-    
-    const dateKey = this.formatDateKey(this.selectedDate);
-    const dateMap = this.attendanceMap.get(dateKey);
-    if (!dateMap) return false;
-    
+isSeancePresent(member: MemberWithSubscriptions, seanceIndex: number): boolean {
+  if (!member.idMember) return false;
+  
+  // Check attendance for the selected date first
+  const dateKey = this.formatDateKey(this.selectedDate);
+  const dateMap = this.attendanceMap.get(dateKey);
+  if (dateMap) {
     // If we're filtering by activity type, check only that one
     if (this.selectedClass !== 'all') {
       const activityMap = dateMap.get(this.selectedClass.toUpperCase());
       if (activityMap && activityMap.has(member.idMember)) {
         const attendance = activityMap.get(member.idMember)!;
-        return attendance[seanceIndex];
+        if (attendance[seanceIndex]) return true;
       }
-      return false;
-    }
-    
-    // Otherwise, check all the member's activities
-    if (member.activePrograms) {
-      for (const program of member.activePrograms) {
-        const activityMap = dateMap.get(program);
-        if (activityMap && activityMap.has(member.idMember)) {
-          const attendance = activityMap.get(member.idMember)!;
-          if (attendance[seanceIndex]) return true;
+    } else {
+      // Otherwise, check all the member's activities
+      if (member.activePrograms) {
+        for (const program of member.activePrograms) {
+          const activityMap = dateMap.get(program.toUpperCase());
+          if (activityMap && activityMap.has(member.idMember)) {
+            const attendance = activityMap.get(member.idMember)!;
+            if (attendance[seanceIndex]) return true;
+          }
         }
       }
     }
-    
-    return false;
   }
+  
+  // Also check for historical attendance in ALL previous dates
+  // (we only do this if we didn't find attendance on the selected date)
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const selectedDate = new Date(this.selectedDate);
+  selectedDate.setHours(0, 0, 0, 0);
+  
+  // Only check history if selected date is today or in the future
+  if (selectedDate >= today) {
+    // Iterate through ALL dates in our attendance map
+    for (const [mapDateKey, dateMap] of this.attendanceMap.entries()) {
+      // Skip the selected date (we already checked it)
+      if (mapDateKey === dateKey) continue;
+      
+      // Parse the date from the key
+      const dateParts = mapDateKey.split('-').map(Number);
+      const mapDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+      
+      // Only consider previous dates (not future dates)
+      if (mapDate < selectedDate) {
+        // Now check attendance for this date
+        if (this.selectedClass !== 'all') {
+          const activityMap = dateMap.get(this.selectedClass.toUpperCase());
+          if (activityMap && activityMap.has(member.idMember)) {
+            const attendance = activityMap.get(member.idMember)!;
+            if (attendance[seanceIndex]) return true;
+          }
+        } else {
+          // Check all activities
+          if (member.activePrograms) {
+            for (const program of member.activePrograms) {
+              const activityMap = dateMap.get(program.toUpperCase());
+              if (activityMap && activityMap.has(member.idMember)) {
+                const attendance = activityMap.get(member.idMember)!;
+                if (attendance[seanceIndex]) return true;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  return false;
+}
 
   /**
    * Get the number of sessions for a specific subscription based on its duration
@@ -717,20 +847,54 @@ export class Attendance implements OnInit {
   }
 
   // Check if a member has attended a specific session for a specific program
-  isSeancePresentForProgram(member: MemberWithSubscriptions, seanceIndex: number, programType: string): boolean {
-    if (!member.idMember) return false;
-    
-    const dateKey = this.formatDateKey(this.selectedDate);
-    const dateMap = this.attendanceMap.get(dateKey);
-    if (!dateMap) return false;
-    
-    // Check for the specific program
-    const activityMap = dateMap.get(programType);
-    if (!activityMap || !activityMap.has(member.idMember)) return false;
-    
-    const attendance = activityMap.get(member.idMember)!;
-    return attendance[seanceIndex];
+ isSeancePresentForProgram(member: MemberWithSubscriptions, seanceIndex: number, programType: string): boolean {
+  if (!member.idMember) return false;
+  
+  // Normalize program type to uppercase
+  const normalizedProgramType = programType.toUpperCase();
+  
+  // Check attendance for the selected date first
+  const dateKey = this.formatDateKey(this.selectedDate);
+  const dateMap = this.attendanceMap.get(dateKey);
+  if (dateMap) {
+    const activityMap = dateMap.get(normalizedProgramType);
+    if (activityMap && activityMap.has(member.idMember)) {
+      const attendance = activityMap.get(member.idMember)!;
+      if (attendance[seanceIndex]) return true;
+    }
   }
+  
+  // Also check for historical attendance in ALL previous dates
+  // (we only do this if we didn't find attendance on the selected date)
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const selectedDate = new Date(this.selectedDate);
+  selectedDate.setHours(0, 0, 0, 0);
+  
+  // Only check history if selected date is today or in the future
+  if (selectedDate >= today) {
+    // Iterate through ALL dates in our attendance map
+    for (const [mapDateKey, dateMap] of this.attendanceMap.entries()) {
+      // Skip the selected date (we already checked it)
+      if (mapDateKey === dateKey) continue;
+      
+      // Parse the date from the key
+      const dateParts = mapDateKey.split('-').map(Number);
+      const mapDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+      
+      // Only consider previous dates (not future dates)
+      if (mapDate < selectedDate) {
+        const activityMap = dateMap.get(normalizedProgramType);
+        if (activityMap && activityMap.has(member.idMember)) {
+          const attendance = activityMap.get(member.idMember)!;
+          if (attendance[seanceIndex]) return true;
+        }
+      }
+    }
+  }
+  
+  return false;
+}
 
   // Check if a member can attend a specific session for a specific program
   canAttendSeanceForProgram(member: MemberWithSubscriptions, seanceIndex: number, programType: string): boolean {
@@ -832,5 +996,79 @@ export class Attendance implements OnInit {
       default:
         return 8; // Default
     }
+  }
+
+  // Add these new methods to check subscription validity and access historical data
+
+  /**
+   * Check if subscription is valid for the selected date
+   */
+  isSubscriptionValidForDate(member: MemberWithSubscriptions, programType: string, date: Date): boolean {
+    if (!member.idMember) return false;
+    
+    const subscriptions = this.memberSubscriptionsMap.get(member.idMember);
+    if (!subscriptions || subscriptions.length === 0) return false;
+    
+    // Format date for comparison
+    const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const selectedDate = new Date(formattedDate);
+    
+    // Find subscription for this program type
+    return subscriptions.some((sub: any) => {
+      // Check if subscription type matches
+      if (sub.offer?.type?.toUpperCase() !== programType.toUpperCase()) return false;
+      
+      // Check date validity
+      const startDateStr = sub.startDate;
+      let endDateStr = sub.endDate;
+      
+      // If no end date but has a start date and duration, calculate end date
+      if (!endDateStr && startDateStr && sub.offer?.duration) {
+        const startDate = new Date(startDateStr);
+        const endDate = new Date(startDate);
+        
+        switch (sub.offer.duration) {
+          case Duration.ONE_MONTH:
+            endDate.setMonth(endDate.getMonth() + 1);
+            break;
+          case Duration.THREE_MONTHS:
+            endDate.setMonth(endDate.getMonth() + 3);
+            break;
+          case Duration.SIX_MONTHS:
+            endDate.setMonth(endDate.getMonth() + 6);
+            break;
+          case Duration.ONE_YEAR:
+            endDate.setFullYear(endDate.getFullYear() + 1);
+            break;
+          // For session-based subscriptions, use a generous timeframe (e.g., 3 months)
+          default:
+            endDate.setMonth(endDate.getMonth() + 3);
+        }
+        
+        endDateStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
+      }
+      
+      // Compare dates
+      const validStart = !startDateStr || new Date(startDateStr) <= selectedDate;
+      const validEnd = !endDateStr || new Date(endDateStr) >= selectedDate;
+      
+      return validStart && validEnd;
+    });
+  }
+
+  /**
+   * Toggle showing historical data
+   */
+  toggleHistoricalData(): void {
+    this.showHistoricalData = !this.showHistoricalData;
+    this.applyFilters(); 
+  }
+
+  /**
+   * Check if a session was available for historical tracking
+   */
+  wasSessionAvailable(member: MemberWithSubscriptions, programType: string, date: Date): boolean {
+    // For historical dates, check if subscription was active on that date
+    return this.isSubscriptionValidForDate(member, programType, date);
   }
 }

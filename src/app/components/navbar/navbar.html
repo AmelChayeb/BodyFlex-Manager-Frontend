@@ -26,42 +26,58 @@
       <div class="nav-item dropdown-wrapper">
         <button class="nav-tool" [class.active]="notificationsOpen" (click)="toggleNotifications()">
           <span class="emoji-icon">🔔</span>
-          <span class="badge-dot"></span>
+          <!-- Show notification count badge -->
+          <span class="badge-count" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
         </button>
-        <div class="dropdown-menu" [class.show]="notificationsOpen">
-          <h6 class="dropdown-header">Notifications</h6>
-          <a href="#" class="dropdown-item">
-            <div class="notification-icon bg-primary">
-              <span class="emoji-icon">👤</span>
-            </div>
-            <div class="notification-content">
-              <div class="notification-title">New member registration</div>
-              <div class="notification-text">Jane Doe just registered</div>
-              <small class="text-muted">2 mins ago</small>
-            </div>
+        <div class="dropdown-menu notification-dropdown" [class.show]="notificationsOpen">
+          <div class="notification-header">
+            <h6 class="dropdown-header">Subscription Alerts</h6>
+            <button *ngIf="unreadCount > 0" class="mark-all-read" (click)="markAllAsRead()">
+              Mark all as read
+            </button>
+          </div>
+          
+          <!-- Show empty state if no notifications -->
+          <div *ngIf="subscriptionNotifications.length === 0" class="empty-notifications">
+            <div class="empty-icon">✓</div>
+            <p>No alerts at this time</p>
+          </div>
+          
+          <!-- Show notifications -->
+          <div class="notification-list" *ngIf="subscriptionNotifications.length > 0">
+            <!-- Expired subscriptions -->
+            <a *ngFor="let notification of subscriptionNotifications" 
+               class="dropdown-item notification-item" 
+               [class.unread]="!notification.read"
+               (click)="viewSubscription(notification)">
+              <!-- Icon based on notification type -->
+              <div class="notification-icon" 
+                   [ngClass]="{'bg-danger': notification.type === 'expired', 'bg-warning': notification.type === 'expiring'}">
+                <span class="emoji-icon">{{ notification.type === 'expired' ? '⚠️' : '⏱️' }}</span>
+              </div>
+              
+              <!-- Notification content -->
+              <div class="notification-content">
+                <div class="notification-title">
+                  {{ notification.type === 'expired' ? 'Subscription Expired' : 'Subscription Expiring Soon' }}
+                </div>
+                <div class="notification-text">
+                  <strong>{{ notification.memberName }}</strong> - 
+                  {{ notification.type === 'expired' ? 'Expired on ' : 
+                     'Expires in ' + notification.daysRemaining + ' days' }}
+                </div>
+                <small class="text-muted">{{ formatDate(notification.date) }}</small>
+              </div>
+              
+              <!-- Unread indicator dot -->
+              <span class="unread-dot" *ngIf="!notification.read"></span>
+            </a>
+          </div>
+          
+          <div class="dropdown-divider" *ngIf="subscriptionNotifications.length > 0"></div>
+          <a routerLink="/subscriptions" class="dropdown-footer" (click)="notificationsOpen = false">
+            Manage all subscriptions
           </a>
-          <a href="#" class="dropdown-item">
-            <div class="notification-icon bg-success">
-              <span class="emoji-icon">💰</span>
-            </div>
-            <div class="notification-content">
-              <div class="notification-title">Payment received</div>
-              <div class="notification-text">Subscription payment confirmed</div>
-              <small class="text-muted">1 hour ago</small>
-            </div>
-          </a>
-          <a href="#" class="dropdown-item">
-            <div class="notification-icon bg-warning">
-              <span class="emoji-icon">📅</span>
-            </div>
-            <div class="notification-content">
-              <div class="notification-title">Attendance reminder</div>
-              <div class="notification-text">5 members missed their sessions</div>
-              <small class="text-muted">Yesterday</small>
-            </div>
-          </a>
-          <div class="dropdown-divider"></div>
-          <a href="#" class="dropdown-footer">View all notifications</a>
         </div>
       </div>
       
@@ -96,3 +112,32 @@
     </div>
   </div>
 </nav>
+
+<!-- Toast Notifications -->
+<div class="toasts-container" *ngIf="showToasts">
+  <div class="toast-notification" 
+       *ngFor="let notification of toastNotifications"
+       [ngClass]="{'expired': notification.type === 'expired', 'expiring': notification.type === 'expiring'}">
+    <div class="toast-content-wrapper">
+      <div class="toast-icon">
+        <span class="emoji-icon">{{ notification.type === 'expired' ? '⚠️' : '⏱️' }}</span>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title">
+          {{ notification.type === 'expired' ? 'Subscription Expired' : 'Subscription Expiring Soon' }}
+        </div>
+        <div class="toast-text">
+          <strong>{{ notification.memberName }}</strong> - 
+          {{ notification.type === 'expired' ? 'Expired on ' : 
+             'Expires in ' + notification.daysRemaining + ' days' }}
+        </div>
+      </div>
+    </div>
+    <div class="toast-actions">
+      <button class="toast-action-btn view" (click)="viewToastSubscription(notification)">View</button>
+      <button class="toast-action-btn dismiss" (click)="dismissToast(notification.id)">Dismiss</button>
+    </div>
+    <!-- Toast progress bar -->
+    <div class="toast-progress"></div>
+  </div>
+</div>

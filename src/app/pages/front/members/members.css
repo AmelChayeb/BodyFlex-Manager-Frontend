@@ -179,10 +179,18 @@
 
 .table th, 
 .table td {
-  text-align: center; 
+  text-align: left; /* Changed from center to left */
   font-weight: 500;
   vertical-align: middle; 
   padding: 0.75rem;
+}
+
+/* Keep some specific columns center-aligned */
+.table th:nth-child(3), /* Age column */
+.table td:nth-child(3),
+.table th:last-child, /* Actions column */
+.table td:last-child {
+  text-align: center;
 }
 
 .table thead th {
@@ -224,13 +232,16 @@
 td .avatar-circle {
   display: inline-flex;
   vertical-align: middle;
-  margin-right: 0.5rem;
+  margin-right: 0.75rem; /* Increased spacing between avatar and name */
+  float: left; /* This helps with alignment */
 }
 td .member-name {
   vertical-align: middle;
   font-weight: 600;
   color: #32325d;
   font-size: 0.95rem;
+  line-height: 40px; /* Match the height of avatar circle */
+  display: inline-block;
 }
 
 .avatar-circle.female {

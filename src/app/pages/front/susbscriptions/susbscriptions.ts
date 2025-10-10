@@ -9,6 +9,7 @@ import { Status } from '../../../models/Status';
 import { Member } from '../../../models/Member';
 import { SubscriptionOffer } from '../../../models/SubscriptionOffer';
 import { Duration } from '../../../models/Duration';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-susbscriptions',
@@ -60,26 +61,53 @@ export class Susbscriptions implements OnInit {
   
   ngOnInit(): void {
     this.loadAllData();
+    // Initialize statusOptions from Status enum
+    this.statusOptions = Object.values(Status);
   }
   updateComputedValues(): void {
-  this.activeSubscriptionsCount = this.subscriptions.filter(s => s.status === 'ACTIVE').length;
-
-  this.expiringSoonCount = this.subscriptions.filter(s =>
-    s.status === 'ACTIVE' && this.getDaysRemaining(s.endDate) <= 14 && this.getDaysRemaining(s.endDate) > 0
+  // Count active subscriptions (not expired and not cancelled)
+  this.activeSubscriptionsCount = this.filteredSubscriptions.filter(s => 
+    s.status === Status.ACTIVE && this.getDaysRemaining(s.endDate) > 0
   ).length;
 
-  this.expiredSubscriptionsCount = this.subscriptions.filter(s => s.status === 'EXPIRED').length;
+  // Fix expiring soon calculation - only count active subscriptions expiring within 14 days
+  this.expiringSoonCount = this.filteredSubscriptions.filter(s => {
+    if (s.status !== Status.ACTIVE || !s.endDate) return false;
+    
+    const daysRemaining = this.getDaysRemaining(s.endDate);
+    return daysRemaining <= 14 && daysRemaining > 0;
+  }).length;
 
-  this.totalRevenue = this.subscriptions.reduce((sum, s) => sum + (s.montantPaye || 0), 0);
+  // Fix expired subscriptions count - count anything with end date in the past or status=EXPIRED
+  this.expiredSubscriptionsCount = this.filteredSubscriptions.filter(s => {
+    if (s.status === Status.EXPIRED) return true;
+    if (!s.endDate) return false;
+    
+    return this.getDaysRemaining(s.endDate) <= 0;
+  }).length;
+
+  // Total revenue calculation - use filtered subscriptions for consistency
+  this.totalRevenue = this.filteredSubscriptions.reduce((sum, s) => sum + (s.montantPaye || 0), 0);
+  
+  console.log('Updated computed values:', {
+    active: this.activeSubscriptionsCount,
+    expiring: this.expiringSoonCount,
+    expired: this.expiredSubscriptionsCount,
+    revenue: this.totalRevenue
+  });
 }
 
   loadAllData(): void {
-    this.loading = false;
+    this.loading = true;
     
     // Load subscriptions
     this.subscriptionService.getAllSubscriptions().subscribe({
       next: (data) => {
         this.subscriptions = data;
+        
+        // Check and update subscription statuses based on dates
+        this.updateSubscriptionStatuses();
+        
         this.applyFilters();
         this.updateComputedValues();
         this.loading = false;
@@ -109,11 +137,18 @@ export class Susbscriptions implements OnInit {
   // Apply filters to subscriptions
   applyFilters(): void {
     this.filteredSubscriptions = this.subscriptions.filter(sub => {
-      // Filter by status
-      if (this.filterStatus !== 'ALL' && sub.status !== this.filterStatus) {
+      // Get the effective status based on end date
+      const effectiveStatus = this.getEffectiveStatus(sub);
+      
+      // Filter by status (ALL is a special case, not from enum)
+      if (this.filterStatus !== 'ALL' && effectiveStatus !== this.filterStatus) {
         return false;
       }
       
+      // Filter by member
+      if (this.filterMember && sub.member?.idMember !== this.filterMember) {
+        return false;
+      }
       
       // Filter by offer
       if (this.filterOffer && sub.offer?.idOffer !== this.filterOffer) {
@@ -136,9 +171,10 @@ export class Susbscriptions implements OnInit {
     
     // Apply sorting
     this.sortSubscriptions();
-    this.sortSubscriptions();
-    this.updateComputedValues();  // ← Add this
-    this.updateGroupedSubscriptions();  // ← new function we will create
+    
+    // Update computed values and grouped subscriptions
+    this.updateComputedValues();
+    this.updateGroupedSubscriptions();
       }
   updateGroupedSubscriptions(): void {
   if (this.groupBy === 'none') {
@@ -271,6 +307,13 @@ export class Susbscriptions implements OnInit {
     
     switch (status) {
       case Status.ACTIVE:
+        // For active subscriptions, check if they're expiring soon
+        if (this.editingSubscription) {
+          const daysRemaining = this.getDaysRemaining(this.editingSubscription.endDate);
+          if (daysRemaining <= 14 && daysRemaining > 0) {
+            return 'badge-warning'; // Use warning color for expiring soon
+          }
+        }
         return 'badge-success';
       case Status.PENDING:
         return 'badge-warning';
@@ -278,14 +321,27 @@ export class Susbscriptions implements OnInit {
         return 'badge-danger';
       case Status.CANCELLED:
         return 'badge-dark';
-      case Status.FROZEN:
-        return 'badge-info';
       default:
         return 'badge-light';
     }
   }
-  
 
+  // Add this overload to check expiration for any subscription
+  getStatusBadgeClassForSubscription(subscription: Subscription): string {
+    if (!subscription.status) return 'badge-light';
+    
+    // If it's active, check if it's expiring soon
+    if (subscription.status === Status.ACTIVE) {
+      const daysRemaining = this.getDaysRemaining(subscription.endDate);
+      if (daysRemaining <= 14 && daysRemaining > 0) {
+        return 'badge-warning'; // Use warning color for expiring soon
+      }
+      return 'badge-success';
+    }
+    
+    // For other statuses, use the regular method
+    return this.getStatusBadgeClass(subscription.status);
+  }
   
   // Edit subscription
   openEditModal(subscription: Subscription): void {
@@ -301,15 +357,69 @@ export class Susbscriptions implements OnInit {
   saveEditedSubscription(): void {
     if (!this.editingSubscription) return;
     
-    this.subscriptionService.updateSubscription(this.editingSubscription).subscribe({
+    // Debugging
+    console.log('Before formatting - endDate:', this.editingSubscription.endDate);
+    
+    // Create a copy to avoid direct mutation
+    const subscriptionToUpdate = { ...this.editingSubscription };
+    
+    // Make sure both dates are present
+    if (!subscriptionToUpdate.endDate) {
+      // Auto-calculate end date if missing
+      this.calculateEndDate();
+      subscriptionToUpdate.endDate = this.editingSubscription.endDate;
+    }
+    
+    // Ensure dates are properly formatted as ISO strings
+    if (subscriptionToUpdate.startDate) {
+      // Always create a new Date from the value to ensure proper formatting
+      const startDate = new Date(subscriptionToUpdate.startDate);
+      // Format as ISO string
+      subscriptionToUpdate.startDate = startDate.toISOString();
+      console.log('Formatted startDate:', subscriptionToUpdate.startDate);
+    }
+    
+    if (subscriptionToUpdate.endDate) {
+      // Always create a new Date from the value to ensure proper formatting
+      const endDate = new Date(subscriptionToUpdate.endDate);
+      // Format as ISO string
+      subscriptionToUpdate.endDate = endDate.toISOString();
+      console.log('Formatted endDate:', subscriptionToUpdate.endDate);
+    }
+    
+    // Debugging
+    console.log('Sending subscription to update:', subscriptionToUpdate);
+    
+    // Now send the properly formatted subscription to the backend
+    this.subscriptionService.updateSubscription(subscriptionToUpdate).subscribe({
       next: (updated) => {
+        console.log('Received updated subscription:', updated);
         // Update subscription in the list
         const index = this.subscriptions.findIndex(s => 
           s.idSubscription === updated.idSubscription);
         
         if (index !== -1) {
           this.subscriptions[index] = updated;
-          this.applyFilters();
+          
+          // Check if the status needs to be updated based on the new dates
+          const effectiveStatus = this.getEffectiveStatus(updated);
+          if (effectiveStatus !== updated.status) {
+            // Update the status in the backend
+            const statusUpdatedSubscription = { ...updated, status: effectiveStatus };
+            this.subscriptionService.updateSubscription(statusUpdatedSubscription).subscribe({
+              next: (finalUpdated) => {
+                this.subscriptions[index] = finalUpdated;
+                this.applyFilters();
+                // Make sure to update computed values
+                this.updateComputedValues();
+              },
+              error: (err) => console.error('Error updating status:', err)
+            });
+          } else {
+            this.applyFilters();
+            // Make sure to update computed values
+            this.updateComputedValues();
+          }
         }
         
         this.showNotification = true;
@@ -333,6 +443,8 @@ export class Susbscriptions implements OnInit {
         next: () => {
           this.subscriptions = this.subscriptions.filter(s => s.idSubscription !== id);
           this.applyFilters();
+          // Update computed values after deletion
+          this.updateComputedValues();
           
           this.showNotification = true;
           this.notificationMessage = '✅ Subscription deleted successfully';
@@ -365,5 +477,107 @@ export class Susbscriptions implements OnInit {
     const amountPaid = this.editingSubscription.montantPaye || 0;
 
     return Math.max(0, totalPrice - amountPaid); // Ensure it doesn't go below 0
+  }
+
+  // Add this method to your component
+  calculateEndDate(): void {
+    if (!this.editingSubscription || !this.editingSubscription.startDate || !this.editingSubscription.offer?.duration) {
+      return;
+    }
+    
+    const startDate = new Date(this.editingSubscription.startDate);
+    const duration = this.editingSubscription.offer.duration;
+    let endDate = new Date(startDate);
+    
+    switch (duration) {
+      case Duration.ONE_MONTH:
+        endDate.setMonth(endDate.getMonth() + 1);
+        break;
+      case Duration.THREE_MONTHS:
+        endDate.setMonth(endDate.getMonth() + 3);
+        break;
+      case Duration.SIX_MONTHS:
+        endDate.setMonth(endDate.getMonth() + 6);
+        break;
+      case Duration.ONE_YEAR:
+        endDate.setFullYear(endDate.getFullYear() + 1);
+        break;
+      case Duration.FOUR_SESSIONS:
+      case Duration.SIX_SESSIONS:
+      case Duration.EIGHT_SESSIONS:
+        // For session-based subscriptions, default to 30 days
+        endDate.setDate(endDate.getDate() + 30);
+        break;
+    }
+    
+    // Update the end date in ISO format
+    this.editingSubscription.endDate = endDate.toISOString().split('T')[0];
+  }
+
+  // Add a method to determine the effective status based on end date
+  getEffectiveStatus(subscription: Subscription): Status {
+    // If no end date or no status, keep as PENDING
+    if (!subscription.endDate) {
+      return subscription.status || Status.PENDING;
+    }
+
+    const daysRemaining = this.getDaysRemaining(subscription.endDate);
+    
+    // If end date has passed, mark as EXPIRED
+    if (daysRemaining <= 0) {
+      return Status.EXPIRED;
+    }
+    
+    // Otherwise, return the current status
+    return subscription.status || Status.PENDING;
+  }
+
+  // Add this new method to update subscription statuses in the database
+  updateSubscriptionStatuses(): void {
+    const subscriptionsToUpdate: Subscription[] = [];
+    
+    this.subscriptions.forEach(subscription => {
+      const effectiveStatus = this.getEffectiveStatus(subscription);
+      
+      // If the effective status is different from the current status, update it
+      if (effectiveStatus !== subscription.status) {
+        const updatedSubscription = { ...subscription, status: effectiveStatus };
+        subscriptionsToUpdate.push(updatedSubscription);
+      }
+    });
+    
+    // If we have subscriptions to update, send them to the backend
+    if (subscriptionsToUpdate.length > 0) {
+      console.log(`Updating ${subscriptionsToUpdate.length} subscription statuses...`);
+      
+      // Use forkJoin to update all subscriptions at once
+      const updateRequests = subscriptionsToUpdate.map(sub => 
+        this.subscriptionService.updateSubscription(sub)
+      );
+      
+      forkJoin(updateRequests).subscribe({
+        next: (results) => {
+          console.log(`Successfully updated ${results.length} subscription statuses`);
+          
+          // Update the subscriptions in the local array
+          results.forEach(updatedSub => {
+            const index = this.subscriptions.findIndex(s => s.idSubscription === updatedSub.idSubscription);
+            if (index !== -1) {
+              this.subscriptions[index] = updatedSub;
+            }
+          });
+          
+          // Reapply filters and update computed values
+          this.applyFilters();
+          this.updateComputedValues();
+        },
+        error: (error) => {
+          console.error('Error updating subscription statuses:', error);
+          this.showNotification = true;
+          this.notificationMessage = '❌ Failed to update subscription statuses';
+          setTimeout(() => this.showNotification = false, 3000);
+        }
+      });
+    }
   }
 }
