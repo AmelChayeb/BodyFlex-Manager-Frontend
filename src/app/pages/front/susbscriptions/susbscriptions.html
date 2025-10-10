@@ -245,8 +245,11 @@
               
               <!-- Status Column -->
               <td class="status-cell">
-                <span class="status-badge" [ngClass]="getStatusBadgeClass(subscription.status)">
-                  {{ subscription.status }}
+                <span class="status-badge" [ngClass]="getStatusBadgeClassForSubscription(subscription)">
+                  {{ getEffectiveStatus(subscription) }}
+                  <span *ngIf="subscription.status === 'ACTIVE' && getDaysRemaining(subscription.endDate) <= 14 && getDaysRemaining(subscription.endDate) > 0">
+                    (Expiring Soon)
+                  </span>
                 </span>
               </td>
               

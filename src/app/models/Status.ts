@@ -2,6 +2,6 @@ export enum Status {
   ACTIVE = 'ACTIVE',
   EXPIRED = 'EXPIRED',
   PENDING = 'PENDING',
-  CANCELLED = "CANCELLED",
-  FROZEN = "FROZEN"
+  CANCELLED = "CANCELLED"
+  
 }
