@@ -174,36 +174,29 @@ export class Members implements OnInit {
   }
 
   // Filter by program type
-  filterByClass(classType: string): void {
-    this.selectedClass = classType;
-    
-    if (classType === 'all') {
-      this.filteredMembers = this.members; // Show all members
-    } else {
-      // Filter members by program type or subscription program type
-      this.filteredMembers = this.members.filter(member => {
-        // Check member's primary program type
-        const matchesPrimaryType = member.programType?.toLowerCase() === classType.toLowerCase();
-        
-        // Check if any of member's subscriptions have this program type
-        const hasMatchingSubscription = member.idMember !== undefined && 
-          this.getMemberSubscriptionTypes(member.idMember)
-            .some(type => type.toLowerCase() === classType.toLowerCase());
-        
-        // Return true if either condition is met
-        return matchesPrimaryType || hasMatchingSubscription;
-      });
-    }
-    
-    // Apply search filter if there's an active search term
-    if (this.searchTerm) {
-      this.filteredMembers = this.filteredMembers.filter(member => {
-        return member.firstName?.toLowerCase().includes(this.searchTerm) ||
-               member.lastName?.toLowerCase().includes(this.searchTerm) ||
-               member.phoneNumber?.includes(this.searchTerm);
-      });
-    }
+ filterByClass(classType: string): void {
+  this.selectedClass = classType.toLowerCase();
+  console.log(`[filterByClass] Selected class: ${classType}`);
+
+  if (this.selectedClass === 'all') {
+    this.filteredMembers = this.members;
+    return;
   }
+
+  this.filteredMembers = this.members.filter(member => {
+    const subscriptionTypes = member.idMember 
+      ? this.getMemberSubscriptionTypes(member.idMember).map(t => t?.toLowerCase() || '') 
+      : [];
+
+    const matchesSub = subscriptionTypes.some(t => t === this.selectedClass);
+
+    return matchesSub;
+  });
+
+  // Apply search after class filter
+  if (this.searchTerm) this.applyFilters();
+}
+
 
   // Search filter
   onSearch(event: Event): void {
@@ -212,20 +205,34 @@ export class Members implements OnInit {
   }
 
   // Apply both search + class filter
-  private applyFilters(): void {
-    this.filteredMembers = this.members.filter(member => {
-      const matchesSearch =
-        member.firstName?.toLowerCase().includes(this.searchTerm) ||
-        member.lastName?.toLowerCase().includes(this.searchTerm) ||
-        member.phoneNumber?.includes(this.searchTerm);
+ private applyFilters(): void {
+  const search = this.searchTerm?.toLowerCase() || '';
+  const selected = this.selectedClass?.toLowerCase() || 'all';
 
-      const matchesClass =
-        this.selectedClass === 'all' ||
-        member.programType?.toLowerCase() === this.selectedClass;
+  this.filteredMembers = this.members.filter(member => {
+    // ✅ 1. Match search bar (first name, last name, phone)
+    const matchesSearch =
+      !search ||
+      member.firstName?.toLowerCase().includes(search) ||
+      member.lastName?.toLowerCase().includes(search) ||
+      member.phoneNumber?.includes(search);
 
-      return matchesSearch && matchesClass;
-    });
-  }
+    // ✅ 2. Match class
+    if (selected === 'all') return matchesSearch;
+
+    const primaryMatch = member.programType?.toLowerCase() === selected;
+
+    // If subscription types exist, check them
+    let subscriptionMatch = false;
+    if (member.idMember !== undefined) {
+      const subscriptionTypes = this.getMemberSubscriptionTypes(member.idMember);
+      subscriptionMatch = subscriptionTypes.some(type => type.toLowerCase() === selected);
+    }
+
+    return matchesSearch && (primaryMatch || subscriptionMatch);
+  });
+}
+
 
   openAddMember() {
     this.showAddMember = true;
