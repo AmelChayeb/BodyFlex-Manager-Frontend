@@ -15,8 +15,8 @@
 /* Header Section */
 .header {
     position: relative;
-    padding: 2.5rem 0 6rem;
-    margin-bottom: -3rem;
+    padding: 0rem 0 6rem;
+    margin-bottom: -9rem;
     text-align: center;
     background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%) !important;
     border-radius: 0 0 2rem 2rem;
