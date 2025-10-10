@@ -275,17 +275,17 @@
 }
 
 .dropdown-footer {
+  display: block;
   text-align: center;
   padding: 0.75rem 1rem;
   color: #5e72e4;
   font-weight: 500;
   font-size: 0.875rem;
-  display: block;
-  text-decoration: none;
 }
 
 .dropdown-footer:hover {
-  background-color: #f6f9fc;
+  background-color: rgba(94, 114, 228, 0.05);
+  text-decoration: none;
 }
 
 /* User avatar */
@@ -381,6 +381,333 @@
 
 .text-danger {
   color: #f5365c !important;
+}
+
+/* Badge count for notifications */
+.badge-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background-color: #f5365c;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Notification dropdown styling */
+.notification-dropdown {
+  width: 320px;
+  max-height: 450px;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem 0.25rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.notification-header .dropdown-header {
+  padding: 0;
+  margin: 0;
+}
+
+.mark-all-read {
+  background: none;
+  border: none;
+  color: #5e72e4;
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.mark-all-read:hover {
+  text-decoration: underline;
+}
+
+/* Empty notifications state */
+.empty-notifications {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  color: #8898aa;
+}
+
+.empty-icon {
+  font-size: 2rem;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8f9fe;
+  border-radius: 50%;
+  margin-bottom: 1rem;
+  color: #2dce89;
+}
+
+/* Notification list */
+.notification-list {
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+/* Notification item */
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  transition: all 0.2s ease;
+  border-left: 3px solid transparent;
+  padding: 0.75rem 1rem;
+}
+
+.notification-item:hover {
+  background-color: rgba(94, 114, 228, 0.05);
+}
+
+.notification-item.unread {
+  background-color: rgba(94, 114, 228, 0.05);
+  border-left-color: #5e72e4;
+}
+
+/* Unread indicator */
+.unread-dot {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #5e72e4;
+}
+
+/* Notification icon */
+.notification-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0.75rem;
+  flex-shrink: 0;
+}
+
+.bg-danger {
+  background-color: #f5365c;
+  color: white;
+}
+
+.bg-warning {
+  background-color: #fb6340;
+  color: white;
+}
+
+/* Notification content */
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.25rem;
+}
+
+.notification-text {
+  font-size: 0.8125rem;
+  color: #525f7f;
+  margin-bottom: 0.25rem;
+}
+
+.text-muted {
+  color: #8898aa;
+  font-size: 0.75rem;
+}
+
+/* Add some animations for better UX */
+.notification-item {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Toast Notification Styles */
+.toasts-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column-reverse; /* Stack from bottom to top */
+  gap: 10px; /* Space between toasts */
+  max-width: 350px;
+}
+
+.toast-notification {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  animation: slideInUp 0.3s ease-out;
+}
+
+.toast-notification.expired {
+  border-left: 4px solid #f5365c;
+}
+
+.toast-notification.expiring {
+  border-left: 4px solid #fb6340;
+}
+
+.toast-notification:hover .toast-progress {
+  animation-play-state: paused;
+}
+
+.toast-content-wrapper {
+  display: flex;
+  padding: 12px;
+}
+
+.toast-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0 0 12px;
+  flex-shrink: 0;
+}
+
+.toast-notification.expired .toast-icon {
+  background-color: #fee6eb;
+  color: #f5365c;
+}
+
+.toast-notification.expiring .toast-icon {
+  background-color: #fee5dc;
+  color: #fb6340;
+}
+
+.toast-content {
+  flex: 1;
+  padding: 12px;
+}
+
+.toast-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+  color: #32325d;
+}
+
+.toast-text {
+  font-size: 0.85rem;
+  color: #525f7f;
+}
+
+.toast-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px 12px;
+  gap: 8px;
+}
+
+.toast-action-btn {
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.toast-action-btn.view {
+  background-color: #5e72e4;
+  color: #fff;
+}
+
+.toast-action-btn.view:hover {
+  background-color: #485cdc;
+}
+
+.toast-action-btn.dismiss {
+  background-color: #f8f9fe;
+  color: #525f7f;
+}
+
+.toast-action-btn.dismiss:hover {
+  background-color: #e6e9f7;
+}
+
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(to right, #5e72e4, #825ee4);
+  width: 100%;
+  animation: progress 5s linear forwards;
+  transform-origin: left center;
+}
+
+@keyframes progress {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 /* Responsive Adjustments */
