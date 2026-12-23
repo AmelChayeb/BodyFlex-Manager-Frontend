@@ -1,59 +1,152 @@
-# BfgymFrontend
+# BodyFlex Manager – Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.2.1.
+**A Web-Based Gym Management Application**
 
-## Development server
+[![Angular](https://img.shields.io/badge/Angular-20.2-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
+[![Status](https://img.shields.io/badge/Project-Gym%20Management-22C55E)]()
 
-To start a local development server, run:
+## Overview
 
-```bash
-ng serve
+**BodyFlex Manager** is a web-based gym management application designed to digitalize and streamline administrative and operational processes within a fitness center.
+
+This repository contains the frontend application, providing an interactive interface for managing gym-related operations and communicating with the backend services.
+
+The application focuses on improving operational efficiency, centralizing information and providing a structured user experience.
+
+## Related Repository
+
+This project is part of a full-stack application developed using a separate frontend/backend architecture.
+
+| Component | Repository | Technology |
+|---|---|---|
+| Frontend | [BodyFlex-Manager-Frontend](https://github.com/AmelChayeb/BodyFlex-Manager-Frontend) | Angular |
+| Backend | [Bodyflex-Manager-Backend](https://github.com/AmelChayeb/Bodyflex-Manager-Backend) | Spring Boot |
+
+## Technology Stack
+
+- **Angular 20** – Frontend framework
+- **TypeScript** – Application logic
+- **HTML5 & CSS3** – Structure and styling
+- **Bootstrap 5** – Responsive interface components
+- **NG Bootstrap** – Angular UI components
+- **Chart.js** – Data visualization
+- **RxJS** – Reactive programming
+- **Font Awesome** – Icons
+
+## Key Implementation Areas
+
+- Responsive navigation bar and sidebar with dropdown menus.
+- Frontend configuration and backend API proxy integration.
+- User interface components for gym management operations.
+- Salary input and display with Tunisian Dinar (DT) formatting.
+- Structured Angular application architecture.
+
+## Project Structure
+
+```text
+BodyFlex-Manager-Frontend/
+│
+├── public/
+├── src/
+│   ├── app/
+│   ├── assets/
+│   └── styles/
+│
+├── angular.json
+├── package.json
+├── proxy.conf.json
+├── tsconfig.json
+└── README.md
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+*The exact application modules and source organization may evolve.*
 
-## Code scaffolding
+## Getting Started
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Prerequisites
+
+- Node.js
+- npm
+- Angular CLI 20.2.x
+- Backend application running and configured
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/AmelChayeb/BodyFlex-Manager-Frontend.git
+
+cd BodyFlex-Manager-Frontend
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure backend connection
+
+Check `proxy.conf.json` and ensure its target matches the address and port of your running backend.
+
+### 4. Start the development server
+
+```bash
+npm start
+```
+
+Open your browser at:
+
+```text
+http://localhost:4200/
+```
+
+### 5. Build for production
+
+```bash
+npm run build
+```
+
+### 6. Run unit tests
+
+```bash
+npm test
+```
+
+## Development
+
+The application uses Angular CLI.
+
+Generate a component:
 
 ```bash
 ng generate component component-name
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+For additional Angular CLI commands:
 
 ```bash
-ng generate --help
+ng help
 ```
 
-## Building
+## Project Objectives
 
-To build the project run:
+- Digitalize gym administrative workflows.
+- Improve accessibility and organization of operational information.
+- Provide a responsive and user-friendly management interface.
+- Integrate frontend components with backend business services.
+- Support more consistent data management and reporting.
 
-```bash
-ng build
-```
+## Author
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+**Amel Chayeb**
 
-## Running unit tests
+IT Engineer | Software · AI · Data
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+- [GitHub](https://github.com/AmelChayeb)
+- [LinkedIn](https://www.linkedin.com/in/amelchayeb5/)
 
-```bash
-ng test
-```
+---
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Part of the **BodyFlex Manager** full-stack application.
